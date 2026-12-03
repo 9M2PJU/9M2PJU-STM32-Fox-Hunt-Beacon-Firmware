@@ -7,7 +7,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>9M2PJU STM32 Fox Hunt Beacon - Web Flasher</title>
-  <link rel="icon" type="image/png" href="logo.png?v=v1.2.9">
+  <link rel="icon" type="image/png" href="logo.png?v=v1.3.0">
   <style>
     :root {
       --bg: #0f172a;
@@ -257,7 +257,7 @@
 </head>
 <body>
 <div class="banner">
-  <img src="logo.png?v=v1.2.9" alt="9M2PJU Fox Hunt Beacon">
+  <img src="logo.png?v=v1.3.0" alt="9M2PJU Fox Hunt Beacon">
   <h1>9M2PJU STM32 Fox Hunt Beacon</h1>
   <div class="tagline">Browser WebDFU &amp; WebSerial Flasher + Serial Console</div>
   <button class="donate-btn" id="donate-open" type="button">Donate</button>
@@ -519,6 +519,13 @@
       moment to re-apply those offsets. For five classic foxes: <code>preset classic</code> on each, <code>set fox MOE</code>
       to <code>MO5</code>, the same <code>set freq</code> on all of them, then power on together or <code>sync</code> together.
     </p>
+    <p class="note">
+      <b>GPS UTC slot sync (<code>gps_sync on|off</code>, default <code>on</code>):</b> When a 9600-baud NMEA GPS is
+      present (onboard u-blox on DFM-17 via <code>PA2</code>/<code>PA3</code> and 1PPS <code>PB8</code>, or external
+      GPS on <code>USART2</code> for BlackPill/BluePill and <code>USART1</code> for Nucleo), slots automatically align
+      to UTC second boundaries with 1PPS edge refinement, and <code>show</code> reports lock status, UTC time,
+      coordinates, and 1PPS clock ppm. Without a GPS fix, the beacon falls back to <code>fox_sync</code> / <code>sync</code>.
+    </p>
 
     <div class="cmd-group">Configuration Settings (<code>set &lt;key&gt; &lt;value&gt;</code>)</div>
     <table class="cmd-table">
@@ -528,6 +535,7 @@
         <tr><td><code>set fox MOE</code></td><td>Fox ID (<code>MOE</code>, <code>MOI</code>, <code>MOS</code>, <code>MOH</code>, <code>MO5</code>, or custom, up to 8 chars)</td></tr>
         <tr><td><code>set mode fox|beacon</code></td><td><code>fox</code> = 5-fox scheduled cycle; <code>beacon</code> = continuous TX</td></tr>
         <tr><td><code>set fox_sync on|off</code></td><td>Auto-derive startup delay from Fox #1-5 (default: <code>on</code>)</td></tr>
+        <tr><td><code>set gps_sync on|off</code></td><td>Align ARDF slots to GPS UTC time + 1PPS when a fix is present (default: <code>on</code>)</td></tr>
         <tr><td><code>set startup 300</code></td><td>Manual startup delay in seconds (0-3600, when <code>fox_sync</code> is off)</td></tr>
         <tr><td><code>set tx 60</code></td><td>Transmit slot duration in seconds (3-600, default: 60)</td></tr>
         <tr><td><code>set idle 240</code></td><td>Idle wait duration in seconds (5-3600, default: 240)</td></tr>
@@ -564,7 +572,7 @@
     <h3 id="donate-title">Support this project</h3>
     <p>If this firmware helped your fox hunt, consider a small donation to keep development going.</p>
     <div class="donate-qr">
-      <img src="qr.png?v=v1.2.9" alt="Donation QR code" loading="lazy">
+      <img src="qr.png?v=v1.3.0" alt="Donation QR code" loading="lazy">
       <div>Scan with your banking or e-wallet app</div>
     </div>
     <a class="paypal-link" href="https://www.paypal.me/9m2pju" target="_blank" rel="noopener">Donate with PayPal</a><br>
@@ -572,9 +580,9 @@
   </div>
 </div>
 
-<script src="an3155.js?v=v1.2.9"></script>
+<script src="an3155.js?v=v1.3.0"></script>
 <script>
-const BUILD_VER = "v1.2.9";
+const BUILD_VER = "v1.3.0";
 const BOARDS = {
   blackpill_f411ce: {
     info: "STM32F411CEU6 (512KB Flash, 128KB RAM) | Pins: PTT=PB0, AUDIO=PA8, LED=PC13, BTN=PA0, BAT=PA1",
@@ -1180,7 +1188,7 @@ const btnStlink = document.getElementById("btnStlink");
 const boardSelect = document.getElementById("boardSelect");
 const prog = document.getElementById("prog");
 const flashLog = document.getElementById("flashLog");
-const BUILD_VER = "v1.2.9";
+const BUILD_VER = "v1.3.0";
 
 function logStlink(msg) {
   flashLog.textContent += "\n" + String(msg);
