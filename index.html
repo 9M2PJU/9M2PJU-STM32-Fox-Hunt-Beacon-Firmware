@@ -482,9 +482,42 @@
       </tbody>
     </table>
     <p class="note">
-      A preset changes only mode and timing. Callsign, fox ID, frequency and CW speed stay as configured.
-      For five classic foxes: <code>preset classic</code> on each unit, <code>set fox MOE</code> to <code>MO5</code>, same <code>set freq</code>,
-      then power them on together or send <code>sync</code> to all of them at the same moment. Fox 1 transmits immediately, the others follow at their slot offsets.
+      A preset changes only mode and timing. Callsign, fox ID, frequency and CW speed stay as configured, and the preset saves immediately.
+    </p>
+
+    <div class="cmd-group">What the numbers mean</div>
+    <p class="note">
+      <code>tx</code> is the transmit window in seconds. <code>idle</code> is the time the carrier is off after that window;
+      together they make one cycle. The presets set <code>lead</code> and <code>tail</code> to 50 ms, which sit either side of the window:
+    </p>
+    <pre class="log" style="margin-top:0;">carrier on |--50 ms--|&lt;------ tx window ------>|--50 ms--| carrier off
+                                                          |&lt;---- idle ---->|
+                                                     next carrier on</pre>
+    <p class="note">
+      For <code>classic</code> on one unit: carrier on at 0.00 s, window ends at 60.05 s, carrier off at 60.10 s,
+      off for 240 s, next carrier at 300.10 s. The 240 s is <b>carrier-off</b> time, not PTT-on time.
+    </p>
+
+    <table class="cmd-table">
+      <thead><tr><th>Preset</th><th>Carrier on</th><th>Carrier off</th><th>Cycle</th><th>Slot pattern</th></tr></thead>
+      <tbody>
+        <tr><td><code>classic</code></td><td>60.1 s</td><td>240 s</td><td>300.1 s</td><td>5 units, one 60 s slot each</td></tr>
+        <tr><td><code>sprint</code></td><td>12.1 s</td><td>48 s</td><td>60.1 s</td><td>5 units per group, one 12 s slot each, two groups on separate frequencies</td></tr>
+        <tr><td><code>foxoring</code></td><td>continuous</td><td>-</td><td>-</td><td>carrier always on, CW ID every 60 s</td></tr>
+        <tr><td><code>roca</code></td><td>10.1 s</td><td>50 s</td><td>60.1 s</td><td>all units transmit in the same 10 s window, no slot offset</td></tr>
+      </tbody>
+    </table>
+
+    <p class="note">
+      In a multi-fox event the <b>channel</b> is not silent for the off time. The other units take their slots, so there is
+      a transmission in every slot; only that one unit's carrier is off. Because each unit is keyed for
+      <code>tx + 0.1 s</code>, consecutive slots overlap by about 0.1 s. With the old default <code>tail 3000</code> the
+      overlap would be 3 s, which is why the presets use 50 ms.
+    </p>
+    <p class="note">
+      Fox 1 starts at power-on, fox 2 at 60 s (12 s for sprint), and so on. Send <code>sync</code> to all units at the same
+      moment to re-apply those offsets. For five classic foxes: <code>preset classic</code> on each, <code>set fox MOE</code>
+      to <code>MO5</code>, the same <code>set freq</code> on all of them, then power on together or <code>sync</code> together.
     </p>
 
     <div class="cmd-group">Configuration Settings (<code>set &lt;key&gt; &lt;value&gt;</code>)</div>
