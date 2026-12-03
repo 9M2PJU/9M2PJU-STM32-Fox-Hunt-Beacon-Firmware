@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="images/fox-beacon-logo.png" alt="9M2PJU STM32 Fox Hunt Beacon" width="700">
+  <img src="logo.png" alt="9M2PJU STM32 Fox Hunt Beacon" width="700">
 </p>
 
 # 9M2PJU STM32 Fox Hunt Beacon
