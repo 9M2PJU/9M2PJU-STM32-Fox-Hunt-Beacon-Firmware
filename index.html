@@ -450,7 +450,7 @@
   <div class="card">
     <h2>4. Serial Command Reference (115200 baud)</h2>
     <p class="note" style="margin-top:0;">
-      Connect via USB-C (BlackPill), ST-Link VCP (Nucleo), or <code>PA9</code>/<code>PA10</code> UART (BluePill / DFM-17). Changes auto-save to flash after 2 seconds (or immediately with <code>save</code>).
+      Connect via USB-C (BlackPill), ST-Link VCP (Nucleo), or <code>PA9</code>/<code>PA10</code> UART (BluePill / DFM-17). Changes auto-save to flash after 2 seconds, or immediately with <code>save</code>. Presets save immediately.
     </p>
 
     <div class="cmd-group">Action Commands</div>
@@ -460,7 +460,9 @@
         <tr><td><code>show</code> / <code>help</code> / <code>?</code></td><td>Print current configuration and command list</td></tr>
         <tr><td><code>test</code></td><td>Queue an immediate test transmission (when idle)</td></tr>
         <tr><td><code>ptt_test</code></td><td>Key PTT without audio for 1.2 seconds</td></tr>
-        <tr><td><code>sync</code></td><td>Reset cycle clock for multi-fox slot alignment</td></tr>
+        <tr><td><code>sync</code></td><td>Re-apply the per-fox slot offset. Send it to all foxes at the same moment to align them</td></tr>
+        <tr><td><code>preset classic|sprint|foxoring|roca</code></td><td>Apply an ARDF timing profile and save it immediately</td></tr>
+        <tr><td><code>cfg</code></td><td>Machine-readable settings dump (<code>key=value</code>) for the web config tool</td></tr>
         <tr><td><code>save</code></td><td>Flush pending configuration changes to flash immediately</td></tr>
         <tr><td><code>defaults</code></td><td>Restore compile-time defaults and save</td></tr>
         <tr><td><code>clearfault</code></td><td>Clear repeated WDT/brownout boot-fault lock</td></tr>
@@ -468,6 +470,22 @@
         <tr><td><code>dfu</code></td><td>STM32F1 only: reset and jump into the ROM UART bootloader, so no BOOT0 jumper is needed for reflashing. Close the console immediately after (or use <b>Enter Bootloader (dfu)</b> above, which does it for you)</td></tr>
       </tbody>
     </table>
+
+    <div class="cmd-group">ARDF Presets</div>
+    <table class="cmd-table">
+      <thead><tr><th>Preset</th><th>Mode</th><th>TX / idle</th><th>Use</th></tr></thead>
+      <tbody>
+        <tr><td><code>classic</code></td><td>fox</td><td>60 s / 240 s (300 s cycle)</td><td>IARU classic, 5 foxes, one 60 s slot each</td></tr>
+        <tr><td><code>sprint</code></td><td>fox</td><td>12 s / 48 s (60 s cycle)</td><td>IARU sprint, two groups of five on separate frequencies</td></tr>
+        <tr><td><code>foxoring</code></td><td>beacon</td><td>continuous, ID every 60 s</td><td>Foxoring, continuous low-power carriers</td></tr>
+        <tr><td><code>roca</code></td><td>fox</td><td>10 s / 50 s (60 s cycle)</td><td>ROCA compact area, all units in the same 10 s window, no slot offset</td></tr>
+      </tbody>
+    </table>
+    <p class="note">
+      A preset changes only mode and timing. Callsign, fox ID, frequency and CW speed stay as configured.
+      For five classic foxes: <code>preset classic</code> on each unit, <code>set fox MOE</code> to <code>MO5</code>, same <code>set freq</code>,
+      then power them on together or send <code>sync</code> to all of them at the same moment. Fox 1 transmits immediately, the others follow at their slot offsets.
+    </p>
 
     <div class="cmd-group">Configuration Settings (<code>set &lt;key&gt; &lt;value&gt;</code>)</div>
     <table class="cmd-table">
@@ -488,7 +506,7 @@
         <tr><td><code>set warble_high 900</code></td><td>Warble high tone in Hz (300-1800)</td></tr>
         <tr><td><code>set warble_step 350</code></td><td>Warble step duration in ms (100-3000)</td></tr>
         <tr><td><code>set lead 350</code></td><td>PTT lead delay before CW in ms (50-3000)</td></tr>
-        <tr><td><code>set tail 350</code></td><td>PTT tail hold after TX in ms (50-3000)</td></tr>
+        <tr><td><code>set tail 3000</code></td><td>PTT tail hold after the TX window in ms (50-3000, default: 3000). ARDF presets set 50 so a slot does not bleed into the next fox</td></tr>
         <tr><td><code>set ptt active_low|active_high</code></td><td>PTT GPIO polarity (external radio boards)</td></tr>
         <tr><td><code>set battery on|off</code></td><td>Enable battery voltage monitor &amp; low-voltage TX cutoff</td></tr>
         <tr><td><code>set battery_scale 2.0</code></td><td>Voltage divider multiplier (1.0-10.0)</td></tr>
