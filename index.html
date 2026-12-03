@@ -7,7 +7,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>9M2PJU STM32 Fox Hunt Beacon - Web Flasher</title>
-  <link rel="icon" type="image/png" href="logo.png?v=v1.3.0">
+  <link rel="icon" type="image/png" href="logo.png?v=v1.3.1">
   <style>
     :root {
       --bg: #0f172a;
@@ -253,14 +253,19 @@
       line-height: 1;
     }
     .donate-close:hover { color: var(--text); }
+    .changelog-list { text-align: left; margin: 0 0 1rem; padding-left: 1.1rem; color: var(--muted); font-size: 0.85rem; }
+    .changelog-list li { margin-bottom: 0.6rem; }
+    .changelog-list li:last-child { margin-bottom: 0; }
+    .changelog-ver { color: var(--text); font-weight: 700; }
   </style>
 </head>
 <body>
 <div class="banner">
-  <img src="logo.png?v=v1.3.0" alt="9M2PJU Fox Hunt Beacon">
+  <img src="logo.png?v=v1.3.1" alt="9M2PJU Fox Hunt Beacon">
   <h1>9M2PJU STM32 Fox Hunt Beacon</h1>
   <div class="tagline">Browser WebDFU &amp; WebSerial Flasher + Serial Console</div>
   <button class="donate-btn" id="donate-open" type="button">Donate</button>
+  <button class="donate-btn" id="changelog-open" type="button" style="margin-left:0.5rem;">Changelog</button>
 </div>
 <div class="wrap">
 
@@ -272,7 +277,7 @@
     <table class="cmd-table">
       <thead><tr><th>Term</th><th>Definition</th></tr></thead>
       <tbody>
-        <tr><td><strong>Fox (Beacon)</strong></td><td>A hidden transmitter that periodically keys a radio and sends a Morse code (CW) identifier, followed by a steady carrier or attention tone.</td></tr>
+        <tr><td><strong>Fox (Beacon)</strong></td><td>A hidden transmitter that periodically keys a radio and repeatedly sends its Morse code (CW) identifier to fill its slot, followed by a steady carrier or attention tone between IDs.</td></tr>
         <tr><td><strong>IARU 5-Fox Cycle</strong></td><td>Standard competition timing where up to 5 foxes share one frequency: each transmits for <strong>60 seconds</strong> and idles for <strong>240 seconds</strong> (300s full cycle).</td></tr>
         <tr><td><strong>Fox IDs (<code>MOE</code>-<code>MO5</code>)</strong></td><td>Standard Morse IDs identifying each slot: <code>MOE</code> (Fox 1, 1 dit), <code>MOI</code> (Fox 2, 2 dits), <code>MOS</code> (Fox 3, 3 dits), <code>MOH</code> (Fox 4, 4 dits), and <code>MO5</code> (Fox 5, 5 dits).</td></tr>
         <tr><td><strong>Fox Sync</strong></td><td>Automatic slot alignment: starting all 5 beacons together staggers each fox's startup delay by <code>(Fox# - 1) x 60s</code> so they never overlap.</td></tr>
@@ -562,7 +567,7 @@
 
   <footer>
     Made by <a href="https://hamradio.my" target="_blank" rel="noopener">9M2PJU</a>
-    <div style="margin-top:0.5rem;"><a href="#" id="donate-open-footer" style="color:var(--yellow);">Donate</a></div>
+    <div style="margin-top:0.5rem;"><a href="#" id="donate-open-footer" style="color:var(--yellow);">Donate</a> &middot; <a href="#" id="changelog-open-footer" style="color:var(--yellow);">Changelog</a></div>
   </footer>
 </div>
 
@@ -572,7 +577,7 @@
     <h3 id="donate-title">Support this project</h3>
     <p>If this firmware helped your fox hunt, consider a small donation to keep development going.</p>
     <div class="donate-qr">
-      <img src="qr.png?v=v1.3.0" alt="Donation QR code" loading="lazy">
+      <img src="qr.png?v=v1.3.1" alt="Donation QR code" loading="lazy">
       <div>Scan with your banking or e-wallet app</div>
     </div>
     <a class="paypal-link" href="https://www.paypal.me/9m2pju" target="_blank" rel="noopener">Donate with PayPal</a><br>
@@ -580,9 +585,21 @@
   </div>
 </div>
 
-<script src="an3155.js?v=v1.3.0"></script>
+<div class="donate-modal" id="changelog-modal" role="dialog" aria-modal="true" aria-labelledby="changelog-title">
+  <div class="donate-box">
+    <button class="donate-close" id="changelog-close" type="button" aria-label="Close">&times;</button>
+    <h3 id="changelog-title">Changelog</h3>
+    <ul class="changelog-list">
+      <li><span class="changelog-ver">v1.3.1</span> - TX slot now repeats CALL + FOX ID to fill the window, no more long empty carrier. With warble on, a short warble burst plays between IDs. Hunters tuning in mid-slot hear an ID within seconds.</li>
+      <li><span class="changelog-ver">v1.3.0</span> - GPS UTC slot sync with 1PPS alignment, position and clock reporting in <code>show</code>.</li>
+      <li><span class="changelog-ver">v1.2.9</span> - ROCA preset: 10 s shared window every minute, no slot offset.</li>
+    </ul>
+  </div>
+</div>
+
+<script src="an3155.js?v=v1.3.1"></script>
 <script>
-const BUILD_VER = "v1.3.0";
+const BUILD_VER = "v1.3.1";
 const BOARDS = {
   blackpill_f411ce: {
     info: "STM32F411CEU6 (512KB Flash, 128KB RAM) | Pins: PTT=PB0, AUDIO=PA8, LED=PC13, BTN=PA0, BAT=PA1",
@@ -1158,12 +1175,20 @@ serCmd.addEventListener("keydown", e => {
 
 (function () {
   var modal = document.getElementById("donate-modal");
+  var changeModal = document.getElementById("changelog-modal");
+  var changelogShown = false;
+  function showChangelog() {
+    if (!changeModal || changelogShown) return;
+    changelogShown = true;
+    changeModal.classList.add("show");
+  }
+  window.showChangelogModal = showChangelog;
   if (!modal) return;
   function openDonate(e) {
     if (e) e.preventDefault();
     modal.classList.add("show");
   }
-  function closeDonate() { modal.classList.remove("show"); }
+  function closeDonate() { modal.classList.remove("show"); showChangelog(); }
   window.showDonateModal = function () { modal.classList.add("show"); };
   var openBtn = document.getElementById("donate-open");
   var openFooter = document.getElementById("donate-open-footer");
@@ -1175,7 +1200,28 @@ serCmd.addEventListener("keydown", e => {
     if (e.target === modal) closeDonate();
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") closeDonate();
+    if (e.key === "Escape") {
+      if (changeModal && changeModal.classList.contains("show")) {
+        changeModal.classList.remove("show");
+      } else {
+        closeDonate();
+      }
+    }
+  });
+  function openChangelog(e) {
+    if (e) e.preventDefault();
+    showChangelog();
+  }
+  var changeOpenBtn = document.getElementById("changelog-open");
+  var changeOpenFooter = document.getElementById("changelog-open-footer");
+  var changeCloseBtn = document.getElementById("changelog-close");
+  if (changeOpenBtn) changeOpenBtn.addEventListener("click", openChangelog);
+  if (changeOpenFooter) changeOpenFooter.addEventListener("click", openChangelog);
+  if (changeCloseBtn) changeCloseBtn.addEventListener("click", function () {
+    if (changeModal) changeModal.classList.remove("show");
+  });
+  if (changeModal) changeModal.addEventListener("click", function (e) {
+    if (e.target === changeModal) changeModal.classList.remove("show");
   });
   setTimeout(function () { modal.classList.add("show"); }, 800);
 })();
@@ -1188,7 +1234,7 @@ const btnStlink = document.getElementById("btnStlink");
 const boardSelect = document.getElementById("boardSelect");
 const prog = document.getElementById("prog");
 const flashLog = document.getElementById("flashLog");
-const BUILD_VER = "v1.3.0";
+const BUILD_VER = "v1.3.1";
 
 function logStlink(msg) {
   flashLog.textContent += "\n" + String(msg);
