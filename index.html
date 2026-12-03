@@ -7,7 +7,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>9M2PJU STM32 Fox Hunt Beacon - Web Flasher</title>
-  <link rel="icon" type="image/png" href="logo.png?v=v1.2.4">
+  <link rel="icon" type="image/png" href="logo.png?v=v1.2.5">
   <style>
     :root {
       --bg: #0f172a;
@@ -257,7 +257,7 @@
 </head>
 <body>
 <div class="banner">
-  <img src="logo.png?v=v1.2.4" alt="9M2PJU Fox Hunt Beacon">
+  <img src="logo.png?v=v1.2.5" alt="9M2PJU Fox Hunt Beacon">
   <h1>9M2PJU STM32 Fox Hunt Beacon</h1>
   <div class="tagline">Browser WebDFU &amp; WebSerial Flasher + Serial Console</div>
   <button class="donate-btn" id="donate-open" type="button">Donate</button>
@@ -501,7 +501,7 @@
     <h3 id="donate-title">Support this project</h3>
     <p>If this firmware helped your fox hunt, consider a small donation to keep development going.</p>
     <div class="donate-qr">
-      <img src="qr.png?v=v1.2.4" alt="Donation QR code" loading="lazy">
+      <img src="qr.png?v=v1.2.5" alt="Donation QR code" loading="lazy">
       <div>Scan with your banking or e-wallet app</div>
     </div>
     <a class="paypal-link" href="https://www.paypal.me/9m2pju" target="_blank" rel="noopener">Donate with PayPal</a><br>
@@ -509,9 +509,9 @@
   </div>
 </div>
 
-<script src="an3155.js?v=v1.2.4"></script>
+<script src="an3155.js?v=v1.2.5"></script>
 <script>
-const BUILD_VER = "v1.2.4";
+const BUILD_VER = "v1.2.5";
 const BOARDS = {
   blackpill_f411ce: {
     info: "STM32F411CEU6 (512KB Flash, 128KB RAM) | Pins: PTT=PB0, AUDIO=PA8, LED=PC13, BTN=PA0, BAT=PA1",
@@ -1091,7 +1091,7 @@ const btnStlink = document.getElementById("btnStlink");
 const boardSelect = document.getElementById("boardSelect");
 const prog = document.getElementById("prog");
 const flashLog = document.getElementById("flashLog");
-const BUILD_VER = "v1.2.4";
+const BUILD_VER = "v1.2.5";
 
 function logStlink(msg) {
   flashLog.textContent += "\n" + String(msg);
