@@ -972,6 +972,8 @@ setSerUI(false);
 
 async function sendSer(text) {
   if (!serWriter) return;
+  serLog.textContent += "> " + text + "\n";
+  serLog.scrollTop = serLog.scrollHeight;
   await serWriter.write(new TextEncoder().encode(text + "\n"));
 }
 
@@ -984,17 +986,34 @@ btnSerConn.addEventListener("click", async () => {
     serLog.textContent = "Connected at 115200 baud.\n";
     setSerUI(true);
     const dec = new TextDecoder();
+    const myReader = serReader;
     (async () => {
+      let reason = "closed by the device";
       try {
         while (true) {
-          const { value, done } = await serReader.read();
+          const { value, done } = await myReader.read();
           if (done) break;
           if (value) {
             serLog.textContent += dec.decode(value, { stream: true });
             serLog.scrollTop = serLog.scrollHeight;
           }
         }
-      } catch (_) {}
+      } catch (e) {
+        reason = (e && e.message) ? e.message : "read error";
+      }
+      // The old loop exited silently: the page still said "Connected" while nothing
+      // was being read any more, so commands looked like they were ignored. If this
+      // reader is still the active one (not a user disconnect), say so and tear the
+      // session down instead of pretending to be connected.
+      if (serReader === myReader) {
+        serLog.textContent += "\nSerial link stopped (" + reason + "). Click Connect again.";
+        serLog.scrollTop = serLog.scrollHeight;
+        try { myReader.releaseLock(); } catch (_) {}
+        try { serWriter.releaseLock(); } catch (_) {}
+        try { await serPort.close(); } catch (_) {}
+        serPort = serReader = serWriter = null;
+        setSerUI(false);
+      }
     })();
   } catch (e) {
     serLog.textContent = "Serial error: " + e.message;
