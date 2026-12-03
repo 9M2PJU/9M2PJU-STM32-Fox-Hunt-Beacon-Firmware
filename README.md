@@ -13,7 +13,6 @@
   <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/9M2PJU/9M2PJU-STM32-Fox-Hunt-Beacon-Firmware?style=for-the-badge&color=0969da&label=Release" alt="Latest Release"></a>
   <img src="https://img.shields.io/badge/MCU-STM32F1%20%7C%20STM32F4-03234B?style=for-the-badge&logo=stmicroelectronics&logoColor=white" alt="STM32">
   <img src="https://img.shields.io/badge/GPS-UTC_%2B_1PPS_Sync-8250df?style=for-the-badge" alt="GPS Sync">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Proprietary-6e7781?style=for-the-badge" alt="License"></a>
 </p>
 
 <p align="center">
