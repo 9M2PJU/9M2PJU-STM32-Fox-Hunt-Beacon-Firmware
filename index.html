@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>9M2PJU STM32 Fox Hunt Beacon - Web Flasher</title>
+  <link rel="icon" type="image/png" href="logo.png?v=4cc3414">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --yellow: #d29922;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .banner {
+      width: 100%;
+      background: linear-gradient(180deg, #1a2e30 0%, #0f172a 100%);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .banner img {
+      display: block;
+      width: 100%;
+      max-width: 700px;
+      height: auto;
+      margin: 0 auto;
+      padding: 20px 16px 10px;
+    }
+    .banner h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+    .banner .tagline {
+      color: var(--muted);
+      font-size: 0.95rem;
+      padding: 4px 16px 20px;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 0 16px 28px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.1rem; color: var(--accent); }
+    label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 6px; }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button, .btn-link {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary { background: #334155; color: var(--text); }
+    .btn-secondary:hover:not(:disabled) { background: #475569; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .board-meta {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      background: #0f172a;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    progress {
+      width: 100%;
+      height: 12px;
+      margin-top: 14px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .log {
+      margin-top: 12px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      max-height: 200px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      color: #cbd5e1;
+    }
+    .term-input { display: flex; gap: 8px; margin-top: 10px; }
+    .term-input input { flex: 1; }
+    .note { font-size: 0.86rem; color: var(--muted); margin-top: 8px; }
+    .warn-box {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      margin-top: 10px;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 24px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    table.cmd-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+    table.cmd-table th, table.cmd-table td {
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    table.cmd-table th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    table.cmd-table code {
+      background: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+    }
+    .cmd-group {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .donate-btn {
+      display: inline-block;
+      background: transparent;
+      border: 1px solid var(--yellow);
+      color: var(--yellow);
+      padding: 0.4rem 1.2rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 1.25rem;
+      transition: background 0.15s, color 0.15s;
+    }
+    .donate-btn:hover { background: rgba(210,153,34,0.15); }
+    .donate-modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.65);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .donate-modal.show { display: flex; }
+    .donate-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem 1.75rem;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+    }
+    .donate-box h3 { color: var(--text); font-size: 1.1rem; margin: 0 0 0.5rem; }
+    .donate-box p { color: var(--muted); font-size: 0.88rem; margin: 0 0 1rem; }
+    .donate-box .paypal-link {
+      display: inline-block;
+      background: var(--yellow);
+      color: #1a1a1a;
+      font-weight: 600;
+      padding: 0.6rem 2rem;
+      border-radius: 9999px;
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+    .donate-box .paypal-link:hover { filter: brightness(1.1); }
+    .donate-box .bmc-link {
+      display: inline-block;
+      background: #FFDD00;
+      color: #000;
+      font-weight: 600;
+      padding: 0.6rem 2rem;
+      border-radius: 9999px;
+      text-decoration: none;
+      font-size: 0.92rem;
+      margin-top: 0.6rem;
+    }
+    .donate-box .bmc-link:hover { filter: brightness(1.1); }
+    .donate-qr img {
+      width: 200px;
+      height: 200px;
+      border-radius: 8px;
+      background: #fff;
+      padding: 8px;
+      margin-bottom: 0.75rem;
+    }
+    .donate-qr div { color: var(--muted); font-size: 0.8rem; margin-bottom: 0.75rem; }
+    .donate-close {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.75rem;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.3rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .donate-close:hover { color: var(--text); }
+  </style>
+</head>
+<body>
+<div class="banner">
+  <img src="logo.png?v=4cc3414" alt="9M2PJU Fox Hunt Beacon">
+  <h1>9M2PJU STM32 Fox Hunt Beacon</h1>
+  <div class="tagline">Browser WebDFU &amp; WebSerial Flasher + Serial Console</div>
+  <button class="donate-btn" id="donate-open" type="button">Donate</button>
+</div>
+<div class="wrap">
+
+  <div class="card">
+    <h2>What is Amateur Radio Fox Hunting (ARDF)?</h2>
+    <p class="note" style="margin-top:0; color:var(--text);">
+      <strong>Amateur Radio Fox Hunting</strong>, also known as <strong>ARDF (Amateur Radio Direction Finding)</strong> or T-Hunting, is an outdoor radio sport where participants ("hunters") use portable directional antennas (such as Yagi or Moxon beams), receivers, and signal-strength techniques to locate hidden low-power radio transmitters ("foxes") in a park, forest, or urban area.
+    </p>
+    <table class="cmd-table">
+      <thead><tr><th>Term</th><th>Definition</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Fox (Beacon)</strong></td><td>A hidden transmitter that periodically keys a radio and sends a Morse code (CW) identifier, followed by a steady carrier or attention tone.</td></tr>
+        <tr><td><strong>IARU 5-Fox Cycle</strong></td><td>Standard competition timing where up to 5 foxes share one frequency: each transmits for <strong>60 seconds</strong> and idles for <strong>240 seconds</strong> (300s full cycle).</td></tr>
+        <tr><td><strong>Fox IDs (<code>MOE</code>-<code>MO5</code>)</strong></td><td>Standard Morse IDs identifying each slot: <code>MOE</code> (Fox 1, 1 dit), <code>MOI</code> (Fox 2, 2 dits), <code>MOS</code> (Fox 3, 3 dits), <code>MOH</code> (Fox 4, 4 dits), and <code>MO5</code> (Fox 5, 5 dits).</td></tr>
+        <tr><td><strong>Fox Sync</strong></td><td>Automatic slot alignment: starting all 5 beacons together staggers each fox's startup delay by <code>(Fox# - 1) x 60s</code> so they never overlap.</td></tr>
+        <tr><td><strong>Continuous Beacon</strong></td><td>A finish-line or training beacon (e.g. <code>MO6</code>) on a separate frequency that transmits continuously and repeats its CW ID at a set interval.</td></tr>
+        <tr><td><strong>Warble Tone</strong></td><td>An optional alternating two-tone signal sent after the CW ID to make the fox easier to hear during training hunts (disabled by default for IARU rules).</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>1. Select Target Board</h2>
+    <label for="boardSelect">STM32 Board / Environment</label>
+    <select id="boardSelect">
+      <option value="blackpill_f411ce">BlackPill STM32F411CEU6 (Headless, USB DFU)</option>
+      <option value="blackpill_f411ce_oled">BlackPill STM32F411CEU6 + SSD1306 OLED (USB DFU)</option>
+      <option value="blackpill_f401cc">BlackPill STM32F401CCU6 (Headless, USB DFU)</option>
+      <option value="blackpill_f401cc_oled">BlackPill STM32F401CCU6 + SSD1306 OLED (USB DFU)</option>
+      <option value="bluepill_f103c8_128k">BluePill STM32F103C8 128KB (UART Bootloader / ST-Link)</option>
+      <option value="dfm17">GRAW DFM-17 Radiosonde + Si4063 RF (UART / ST-Link)</option>
+      <option value="nucleo_f411re">ST Nucleo-F411RE (ST-Link / .bin Download)</option>
+      <option value="nucleo_f411re_oled">ST Nucleo-F411RE + SSD1306 OLED (ST-Link / .bin Download)</option>
+    </select>
+    <div id="boardMeta" class="board-meta"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. Flash Firmware</h2>
+    <div class="row">
+      <button id="btnDfu" class="btn-primary">Flash via USB DFU (WebUSB)</button>
+      <button id="btnUart" class="btn-secondary">Flash via UART Bootloader (WebSerial)</button>
+      <button id="btnUnlockUart" class="btn-secondary">Unlock RDP (UART)</button>
+      <button id="btnDiag" class="btn-secondary">Diagnose Port</button>
+      <button id="btnStlink" class="btn-secondary">Flash via ST-Link (WebUSB, Experimental)</button>
+      <a id="btnDownload" class="btn-secondary btn-link" href="firmware/firmware-blackpill_f411ce.bin" download>Download .bin</a>
+    </div>
+    <div id="dfmWarn" class="warn-box" style="display:none;">
+      <strong>GRAW DFM-17: read this first.</strong>
+      The mini-USB port is <b>not USB</b>. It is TTL serial: <code>USBD-</code> = TXD, <code>USBD+</code> = RXD, plus <code>+5V</code> and <code>GND</code>. A normal USB cable never enumerates.<br>
+      Power the sonde from its own battery or the cable's <code>+5V</code>. Never from an ST-Link or adapter <code>3.3V</code> pin: the brown-out produces garbage UART bytes that look like protocol errors.<br><br>
+
+      <b>First install on a factory sonde (RDP Level 1) - Option A: SWD, recommended if you have an ST-Link.</b><br>
+      1. Wire <code>SWDIO &rarr; PA13</code>, <code>SWCLK &rarr; PA14</code>, <code>GND &rarr; GND</code>. Use <code>3.3V</code> to sense the target, not to power it.<br>
+      2. Unlock. This mass-erases the factory firmware permanently:<br>
+      <code>STM32_Programmer_CLI -c port=SWD mode=UR -rdu</code><br>
+      or <code>openocd -f interface/stlink.cfg -f target/stm32f1x.cfg -c "init; reset halt; stm32f1x unlock 0; reset halt; exit"</code><br>
+      3. Flash: <code>st-flash write firmware-dfm17.bin 0x8000000</code><br><br>
+
+      <b>Option B: UART bootloader with BOOT0.</b><br>
+      1. Wire <b>crossed</b>: adapter <code>TX &rarr; PA10</code>, adapter <code>RX &rarr; PA9</code>, <code>GND &rarr; GND</code>, and power the sonde.<br>
+      2. Power the sonde fully <b>off</b> (unplug the cable). Short the <b>BOOT0</b> pad to the <b>3.3V</b> pad in the middle of the sonde's programming header, then connect the cable or power on. The application must <b>not</b> start: no boot banner, no LED pattern.<br>
+      3. Click <b>Unlock RDP (UART)</b>, or run <code>stm32flash -k /dev/ttyUSB0</code>. The unprotect causes a reset: <b>keep BOOT0 shorted</b> through it or the chip boots the app again.<br>
+      4. With BOOT0 still high, click <b>Flash via UART Bootloader</b>, or run <code>stm32flash -w firmware-dfm17.bin -v -g 0x0 /dev/ttyUSB0</code>.<br>
+      5. Remove the BOOT0 jumper (back to GND) and reset.<br>
+      <em><code>stm32flash -k</code> removes <b>read</b> protection. <code>-u</code> only removes <b>write</b> protection and will not unlock a factory sonde. <code>-i</code> takes a GPIO sequence, not a serial framing, so <code>-i 8E1</code> is invalid; the default is already <code>8e1</code>.</em><br><br>
+
+      <b>Reflash later, no jumper:</b> just click <b>Flash via UART Bootloader</b>. The page probes for a bootloader first and, if there is none, sends <code>dfu</code> over the 8N1 console, waits for the reset, reopens at 8E1 and flashes. Section 3's <b>Enter Bootloader (dfu)</b> button does the same step manually.
+    </div>
+    <progress id="prog" value="0" max="100"></progress>
+    <div id="flashLog" class="log">Ready.</div>
+
+    <div class="cmd-group">Flashing Methods Guide</div>
+    <table class="cmd-table">
+      <thead><tr><th>Method &amp; Boards</th><th>Step-by-Step Instructions</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>1. USB DFU (WebUSB)</strong><br><span style="color:var(--muted);">BlackPill F411 / F401</span></td>
+          <td>
+            1. Connect a USB-C <b>data</b> cable (Chrome or Edge).<br>
+            2. Enter DFU mode: hold <b>BOOT0</b>, press and release <b>NRST</b>, release <b>BOOT0</b>.<br>
+            3. Click <b>Flash via USB DFU</b> and select <code>STM32 BOOTLOADER</code>.<br>
+            4. The board leaves DFU and runs the new firmware. <em>(Windows: if it is not listed, install WinUSB via <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener" style="color:var(--accent);">Zadig</a> for <code>STM32 BOOTLOADER</code>.)</em>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>2. UART Bootloader (WebSerial)</strong><br><span style="color:var(--muted);">BluePill F103 / DFM-17 already in the bootloader</span></td>
+          <td>
+            1. Wire <b>crossed</b>: adapter <code>TX &rarr; PA10</code>, adapter <code>RX &rarr; PA9</code>, <code>GND &rarr; GND</code>. An ST-Link VCP works as the bridge.<br>
+            2. If the board already runs this firmware, skip to step 3: the flasher asks it to enter the bootloader itself. For a blank board, BluePill or factory DFM-17, hold <b>BOOT0</b> at 3.3V <b>before</b> the reset or power-on.<br>
+            3. Click <b>Flash via UART Bootloader</b> and pick the port. The page uses <code>115200 8E1</code>, which is what AN3155 requires.<br>
+            4. Return <b>BOOT0</b> to GND (if you used it) and reset to run the firmware.<br>
+            <em>Nothing coming back? See the troubleshooting table below.</em>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>3. DFM-17 reflash</strong><br><span style="color:var(--muted);">Firmware already installed</span></td>
+          <td>
+            1. Do <b>not</b> touch BOOT0.<br>
+            2. Click <b>Flash via UART Bootloader</b> and pick the port. That is all.<br>
+            3. The page probes for a bootloader, and if there is none it sends <code>dfu</code> over the console, waits out the reset, reopens at 8E1 and flashes.<br>
+            4. The <b>Enter Bootloader (dfu)</b> button in section 3 does the same thing manually if you want to inspect or unlock first.<br>
+            <em>Works the same on an unlocked board that already runs a firmware with a <code>dfu</code> command. No BOOT0, no unlock.</em>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>4. ST-Link V2 (SWD)</strong><br><span style="color:var(--muted);">Nucleo, BluePill, DFM-17, BlackPill</span></td>
+          <td>
+            1. Wire <code>SWDIO</code>, <code>SWCLK</code>, <code>GND</code>. Add <code>3.3V</code> only to sense the target.<br>
+            2. <b>Browser (Experimental):</b> click <b>Flash via ST-Link (WebUSB, Experimental)</b>. Works on Linux/macOS; on Windows the ST driver blocks WebUSB until replaced with <b>WinUSB</b> via <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener" style="color:var(--accent);">Zadig</a> (WinUSB then hides the probe from STM32CubeProgrammer until reverted).<br>
+            3. <b>Desktop:</b> <b>Download .bin</b>, then <code>st-flash write firmware-&lt;env&gt;.bin 0x8000000</code>, STM32CubeProgrammer at <code>0x08000000</code>, or drag-and-drop onto <code>NODE_F411RE</code> (Nucleo).<br>
+            4. The DFM-17 must be unlocked first: run <code>STM32_Programmer_CLI -c port=SWD mode=UR -rdu</code>.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>5. Command line</strong><br><span style="color:var(--muted);">Any board, any OS</span></td>
+          <td>
+            <code>dfu-util -a 0 -s 0x08000000:leave -D firmware-blackpill_f411ce.bin</code> (DFU)<br>
+            <code>st-flash write firmware-dfm17.bin 0x8000000</code> (SWD)<br>
+            <code>stm32flash -w firmware-dfm17.bin -v -g 0x0 /dev/ttyUSB0</code> (UART)
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="cmd-group">Flashing Troubleshooting</div>
+    <table class="cmd-table">
+      <thead><tr><th>Message</th><th>What it means and what to do</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>no reply to the 0x7F sync byte</code></td>
+          <td>Nothing came back at all. <b>Click Diagnose Port first:</b> it prints the USB ID of the port you picked, listens 2.5 s for application output, then sends <code>0x7F</code> once. The line being silent means the bootloader never saw our byte, or we are not on the pin it answers on. Common causes: BOOT0 not high at reset, the sonde not powered (an ST-Link 3.3V pin cannot power it), TX/RX straight instead of crossed, or the port belonging to a different chip. A standalone ST-Link/V2 dongle (<code>0483:3748</code>) has <b>no virtual COM port</b>, only ST-Link/V2-1 on Nucleo/Discovery (<code>0483:374b</code>) and STLINK-V3 do. <b>Loopback test:</b> unplug the adapter from the board, short its own TX and RX, type in the console, and you must see your own characters.</td>
+        </tr>
+        <tr>
+          <td><code>unexpected sync reply 0xNN</code></td>
+          <td>Something answered, but it is not the ROM bootloader, usually the application's console output. Re-apply BOOT0 and power-cycle. Joining BOOT0 while the board is already running does nothing.</td>
+        </tr>
+        <tr>
+          <td><code>device NACKed</code></td>
+          <td>The bootloader answered and refused the command. RDP is still Level 1, or the address is past the 64 KB flash. Unlock first.</td>
+        </tr>
+        <tr>
+          <td><code>timed out waiting for a reply</code></td>
+          <td>The link dropped or the target reset mid-operation. Check power and ground, re-enter the bootloader, retry.</td>
+        </tr>
+        <tr>
+          <td><code>verify mismatch at 0x...</code></td>
+          <td>Read-back differs from the image. Retry. If it fails at the same address every time, that flash page may be worn out.</td>
+        </tr>
+        <tr>
+          <td>Port missing or busy</td>
+          <td>Another program holds it. Disconnect the console in section 3, close <code>pio device monitor</code> or any other terminal. On Linux add yourself to <code>uucp</code> (Arch) or <code>dialout</code> (Debian/Ubuntu) and log in again.</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+  <div class="card">
+    <h2>3. Serial Config Console (115200 baud)</h2>
+    <div class="row" style="margin-top:0;">
+      <button id="btnSerConn" class="btn-primary">Connect Serial</button>
+      <button id="btnSerShow" class="btn-secondary" disabled>Send "show"</button>
+      <button id="btnSerTest" class="btn-secondary" disabled>Send "test"</button>
+      <button id="btnSerDfu" class="btn-secondary" disabled>Enter Bootloader (dfu)</button>
+      <button id="btnSerDisc" class="btn-secondary" disabled>Disconnect</button>
+    </div>
+    <div class="term-input">
+      <input id="serCmd" type="text" placeholder="Type command (e.g. set call 9M2PJU, set fox MOE, set freq 433920000)" disabled>
+      <button id="btnSerSend" class="btn-secondary" disabled>Send</button>
+    </div>
+    <div id="serLog" class="log">Not connected.</div>
+  </div>
+
+  <div class="card">
+    <h2>4. Serial Command Reference (115200 baud)</h2>
+    <p class="note" style="margin-top:0;">
+      Connect via USB-C (BlackPill), ST-Link VCP (Nucleo), or <code>PA9</code>/<code>PA10</code> UART (BluePill / DFM-17). Changes auto-save to flash after 2 seconds (or immediately with <code>save</code>).
+    </p>
+
+    <div class="cmd-group">Action Commands</div>
+    <table class="cmd-table">
+      <thead><tr><th>Command</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>show</code> / <code>help</code> / <code>?</code></td><td>Print current configuration and command list</td></tr>
+        <tr><td><code>test</code></td><td>Queue an immediate test transmission (when idle)</td></tr>
+        <tr><td><code>ptt_test</code></td><td>Key PTT without audio for 1.2 seconds</td></tr>
+        <tr><td><code>sync</code></td><td>Reset cycle clock for multi-fox slot alignment</td></tr>
+        <tr><td><code>save</code></td><td>Flush pending configuration changes to flash immediately</td></tr>
+        <tr><td><code>defaults</code></td><td>Restore compile-time defaults and save</td></tr>
+        <tr><td><code>clearfault</code></td><td>Clear repeated WDT/brownout boot-fault lock</td></tr>
+        <tr><td><code>reboot</code></td><td>Software reset (<code>NVIC_SystemReset</code>)</td></tr>
+        <tr><td><code>dfu</code></td><td>STM32F1 only: reset and jump into the ROM UART bootloader, so no BOOT0 jumper is needed for reflashing. Close the console immediately after (or use <b>Enter Bootloader (dfu)</b> above, which does it for you)</td></tr>
+      </tbody>
+    </table>
+
+    <div class="cmd-group">Configuration Settings (<code>set &lt;key&gt; &lt;value&gt;</code>)</div>
+    <table class="cmd-table">
+      <thead><tr><th>Command Example</th><th>Description &amp; Range</th></tr></thead>
+      <tbody>
+        <tr><td><code>set call 9M2PJU</code></td><td>Beacon callsign sent in CW (up to 12 chars)</td></tr>
+        <tr><td><code>set fox MOE</code></td><td>Fox ID (<code>MOE</code>, <code>MOI</code>, <code>MOS</code>, <code>MOH</code>, <code>MO5</code>, or custom, up to 8 chars)</td></tr>
+        <tr><td><code>set mode fox|beacon</code></td><td><code>fox</code> = 5-fox scheduled cycle; <code>beacon</code> = continuous TX</td></tr>
+        <tr><td><code>set fox_sync on|off</code></td><td>Auto-derive startup delay from Fox #1-5 (default: <code>on</code>)</td></tr>
+        <tr><td><code>set startup 300</code></td><td>Manual startup delay in seconds (0-3600, when <code>fox_sync</code> is off)</td></tr>
+        <tr><td><code>set tx 60</code></td><td>Transmit slot duration in seconds (3-600, default: 60)</td></tr>
+        <tr><td><code>set idle 240</code></td><td>Idle wait duration in seconds (5-3600, default: 240)</td></tr>
+        <tr><td><code>set beacon_id 60</code></td><td>CW ID repeat interval in continuous beacon mode (10-600 s)</td></tr>
+        <tr><td><code>set wpm 12</code></td><td>Morse code speed in WPM (5-35, default: 12)</td></tr>
+        <tr><td><code>set tone 700</code></td><td>CW audio tone frequency in Hz (300-1800, default: 700)</td></tr>
+        <tr><td><code>set warble on|off</code></td><td>Attention warble tone after CW ID (default: <code>off</code> for IARU)</td></tr>
+        <tr><td><code>set warble_low 700</code></td><td>Warble low tone in Hz (300-1800)</td></tr>
+        <tr><td><code>set warble_high 900</code></td><td>Warble high tone in Hz (300-1800)</td></tr>
+        <tr><td><code>set warble_step 350</code></td><td>Warble step duration in ms (100-3000)</td></tr>
+        <tr><td><code>set lead 350</code></td><td>PTT lead delay before CW in ms (50-3000)</td></tr>
+        <tr><td><code>set tail 350</code></td><td>PTT tail hold after TX in ms (50-3000)</td></tr>
+        <tr><td><code>set ptt active_low|active_high</code></td><td>PTT GPIO polarity (external radio boards)</td></tr>
+        <tr><td><code>set battery on|off</code></td><td>Enable battery voltage monitor &amp; low-voltage TX cutoff</td></tr>
+        <tr><td><code>set battery_scale 2.0</code></td><td>Voltage divider multiplier (1.0-10.0)</td></tr>
+        <tr><td><code>set low_battery 3.4</code></td><td>Low-battery cutoff threshold in Volts (2.5-15.0)</td></tr>
+        <tr><td><code>set eco_mode on|off</code></td><td>Sleep OLED/E-Ink display after inactivity (default: <code>on</code>)</td></tr>
+        <tr><td><code>set freq 433920000</code></td><td><b>DFM-17 only:</b> Si4063 RF frequency in Hz (142000000-1050000000)</td></tr>
+        <tr><td><code>set power 32</code></td><td><b>DFM-17 only:</b> Si4063 PA power level (0-127, max ~+20 dBm)</td></tr>
+        <tr><td><code>set xo_tune 64</code></td><td><b>DFM-17 only:</b> Si4063 crystal fine-tune cap bank (0-127, default: 64)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    Made by <a href="https://hamradio.my" target="_blank" rel="noopener">9M2PJU</a>
+    <div style="margin-top:0.5rem;"><a href="#" id="donate-open-footer" style="color:var(--yellow);">Donate</a></div>
+  </footer>
+</div>
+
+<div class="donate-modal" id="donate-modal" role="dialog" aria-modal="true" aria-labelledby="donate-title">
+  <div class="donate-box">
+    <button class="donate-close" id="donate-close" type="button" aria-label="Close">&times;</button>
+    <h3 id="donate-title">Support this project</h3>
+    <p>If this firmware helped your fox hunt, consider a small donation to keep development going.</p>
+    <div class="donate-qr">
+      <img src="qr.png?v=4cc3414" alt="Donation QR code" loading="lazy">
+      <div>Scan with your banking or e-wallet app</div>
+    </div>
+    <a class="paypal-link" href="https://www.paypal.me/9m2pju" target="_blank" rel="noopener">Donate with PayPal</a><br>
+    <a class="bmc-link" href="https://www.buymeacoffee.com/9m2pju" target="_blank" rel="noopener">Buy Me a Coffee</a>
+  </div>
+</div>
+
+<script src="an3155.js?v=4cc3414"></script>
+<script>
+const BUILD_VER = "4cc3414";
+const BOARDS = {
+  blackpill_f411ce: {
+    info: "STM32F411CEU6 (512KB Flash, 128KB RAM) | Pins: PTT=PB0, AUDIO=PA8, LED=PC13, BTN=PA0, BAT=PA1",
+    dfu: true, uart: false, eraseType: "f4"
+  },
+  blackpill_f411ce_oled: {
+    info: "STM32F411CEU6 + SSD1306 I2C1 (SDA=PB7, SCL=PB6) | PTT=PB0, AUDIO=PA8, LED=PC13, BTN=PA0",
+    dfu: true, uart: false, eraseType: "f4"
+  },
+  blackpill_f401cc: {
+    info: "STM32F401CCU6 (256KB Flash, 64KB RAM) | Pins: PTT=PB0, AUDIO=PA8, LED=PC13, BTN=PA0, BAT=PA1",
+    dfu: true, uart: false, eraseType: "f4"
+  },
+  blackpill_f401cc_oled: {
+    info: "STM32F401CCU6 + SSD1306 I2C1 (SDA=PB7, SCL=PB6) | PTT=PB0, AUDIO=PA8, LED=PC13, BTN=PA0",
+    dfu: true, uart: false, eraseType: "f4"
+  },
+  bluepill_f103c8_128k: {
+    info: "STM32F103C8 (128KB Flash, 20KB RAM) | USART1 PA9/PA10 | PTT=PB0, AUDIO=PA8, LED=PC13, BTN=PA0",
+    dfu: false, uart: true, eraseType: "f1"
+  },
+  dfm17: {
+    info: "GRAW DFM-17 (STM32F100R8T6B, 64KB Flash, Si4063 RF) | USART1 PA9/PA10 | BTN=PC8, LED=PC6",
+    dfu: false, uart: true, eraseType: "f1"
+  },
+  nucleo_f411re: {
+    info: "ST Nucleo-F411RE | Flash via ST-Link drag-and-drop or STM32CubeProgrammer using .bin download",
+    dfu: false, uart: false, eraseType: "f4"
+  },
+  nucleo_f411re_oled: {
+    info: "ST Nucleo-F411RE + SSD1306 I2C1 (PB7/PB6) | Flash via ST-Link using .bin download",
+    dfu: false, uart: false, eraseType: "f4"
+  }
+};
+
+const boardSelect = document.getElementById("boardSelect");
+const boardMeta = document.getElementById("boardMeta");
+const btnDfu = document.getElementById("btnDfu");
+const btnUart = document.getElementById("btnUart");
+const btnUnlockUart = document.getElementById("btnUnlockUart");
+const btnDiag = document.getElementById("btnDiag");
+const btnStlink = document.getElementById("btnStlink");
+const btnDownload = document.getElementById("btnDownload");
+const dfmWarn = document.getElementById("dfmWarn");
+const prog = document.getElementById("prog");
+const flashLog = document.getElementById("flashLog");
+
+function logFlash(msg) {
+  flashLog.textContent += "\n" + msg;
+  flashLog.scrollTop = flashLog.scrollHeight;
+}
+
+function updateBoardUI() {
+  const id = boardSelect.value;
+  const b = BOARDS[id];
+  boardMeta.textContent = b.info;
+  btnDfu.disabled = !b.dfu || !("usb" in navigator);
+  btnUart.disabled = !b.uart || !("serial" in navigator);
+  btnUnlockUart.disabled = !b.uart || !("serial" in navigator);
+  btnStlink.disabled = !("usb" in navigator);
+  btnDownload.href = `firmware/firmware-${id}.bin?v=${BUILD_VER}`;
+  btnDownload.download = `firmware-${id}.bin`;
+  dfmWarn.style.display = id === "dfm17" ? "block" : "none";
+}
+
+boardSelect.addEventListener("change", updateBoardUI);
+updateBoardUI();
+
+async function fetchFirmware(id) {
+  const url = `firmware/firmware-${id}.bin?v=${BUILD_VER}`;
+  logFlash(`Fetching ${url}...`);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${url}`);
+  const buf = new Uint8Array(await res.arrayBuffer());
+  logFlash(`Loaded ${buf.length} bytes.`);
+  return buf;
+}
+
+// --- STM32 WebDFU (DfuSe) Flasher ---
+const DFU_DETACH = 0, DFU_DNLOAD = 1, DFU_GETSTATUS = 3, DFU_CLRSTATUS = 4;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function dfuGetStatus(dev, iface) {
+  const res = await dev.controlTransferIn({
+    requestType: "class", recipient: "interface", request: DFU_GETSTATUS, value: 0, index: iface
+  }, 6);
+  const d = res.data;
+  return {
+    status: d.getUint8(0),
+    pollTimeout: d.getUint8(1) | (d.getUint8(2) << 8) | (d.getUint8(3) << 16),
+    state: d.getUint8(4)
+  };
+}
+
+async function dfuClearIfError(dev, iface) {
+  let st = await dfuGetStatus(dev, iface);
+  if (st.state === 10) {
+    await dev.controlTransferOut({
+      requestType: "class", recipient: "interface", request: DFU_CLRSTATUS, value: 0, index: iface
+    });
+    st = await dfuGetStatus(dev, iface);
+  }
+  return st;
+}
+
+async function dfuDownloadAndWait(dev, iface, wValue, payload) {
+  await dev.controlTransferOut({
+    requestType: "class", recipient: "interface", request: DFU_DNLOAD, value: wValue, index: iface
+  }, payload);
+  while (true) {
+    const st = await dfuGetStatus(dev, iface);
+    if (st.state === 4) { // dfuDNBUSY
+      await sleep(Math.max(st.pollTimeout, 10));
+    } else if (st.state === 5) { // dfuDNLOAD-IDLE
+      return;
+    } else if (st.state === 2) { // dfuIDLE
+      return;
+    } else if (st.status !== 0) {
+      throw new Error(`DFU error status=${st.status} state=${st.state}`);
+    } else {
+      return;
+    }
+  }
+}
+
+async function dfuSetAddress(dev, iface, addr) {
+  const cmd = new Uint8Array([0x21, addr & 0xFF, (addr >> 8) & 0xFF, (addr >> 16) & 0xFF, (addr >> 24) & 0xFF]);
+  await dfuDownloadAndWait(dev, iface, 0, cmd);
+}
+
+async function dfuErasePage(dev, iface, addr) {
+  const cmd = new Uint8Array([0x41, addr & 0xFF, (addr >> 8) & 0xFF, (addr >> 16) & 0xFF, (addr >> 24) & 0xFF]);
+  await dfuDownloadAndWait(dev, iface, 0, cmd);
+}
+
+// STM32F4 sector map (0..7)
+const F4_SECTORS = [
+  [0x08000000, 16384], [0x08004000, 16384], [0x08008000, 16384], [0x0800C000, 16384],
+  [0x08010000, 65536], [0x08020000, 131072], [0x08040000, 131072], [0x08060000, 131072]
+];
+
+btnDfu.addEventListener("click", async () => {
+  flashLog.textContent = "Requesting STM32 DFU USB device...";
+  prog.value = 0;
+  let dev;
+  try {
+    dev = await navigator.usb.requestDevice({ filters: [{ vendorId: 0x0483, productId: 0xDF11 }] });
+    await dev.open();
+    if (dev.configuration === null) await dev.selectConfiguration(1);
+    const iface = 0;
+    await dev.claimInterface(iface);
+    await dev.selectAlternateInterface(iface, 0);
+    await dfuClearIfError(dev, iface);
+
+    const fw = await fetchFirmware(boardSelect.value);
+    const endAddr = 0x08000000 + fw.length;
+
+    logFlash("Erasing required flash sectors...");
+    for (const [secAddr, secSize] of F4_SECTORS) {
+      if (secAddr < endAddr) {
+        logFlash(`  Erasing 0x${secAddr.toString(16)} (${secSize / 1024} KB)...`);
+        await dfuErasePage(dev, iface, secAddr);
+      }
+    }
+
+    logFlash("Programming flash...");
+    const xferSize = 2048;
+    const totalBlocks = Math.ceil(fw.length / xferSize);
+    await dfuSetAddress(dev, iface, 0x08000000);
+    for (let i = 0; i < totalBlocks; i++) {
+      const chunk = fw.subarray(i * xferSize, (i + 1) * xferSize);
+      await dfuDownloadAndWait(dev, iface, i + 2, chunk);
+      prog.value = Math.round(((i + 1) / totalBlocks) * 100);
+    }
+
+    logFlash("Leaving DFU mode and rebooting...");
+    try {
+      await dfuSetAddress(dev, iface, 0x08000000);
+      await dev.controlTransferOut({
+        requestType: "class", recipient: "interface", request: DFU_DNLOAD, value: 0, index: iface
+      }, new Uint8Array(0));
+      await dfuGetStatus(dev, iface);
+    } catch (_) {
+      // Device resets immediately on manifest
+    }
+    logFlash("Done! Firmware flashed successfully.");
+    if (window.showDonateModal) setTimeout(window.showDonateModal, 600);
+  } catch (e) {
+    logFlash("DFU Error: " + e.message);
+  } finally {
+    if (dev && dev.opened) { try { await dev.close(); } catch (_) {} }
+  }
+});
+
+// --- STM32 AN3155 WebSerial: shared session plumbing (8E1, DTR/RTS, teardown) ---
+// AN3155 fixes the framing at 8 data bits, even parity, 1 stop bit. The ROM bootloader
+// autobauds off the 0x7F sync byte and then stays locked to it.
+const BOOTLOADER_OPTS = { baudRate: 115200, dataBits: 8, stopBits: 1, parity: "even" };
+
+async function openBootloaderSession(port) {
+  await port.open(BOOTLOADER_OPTS);
+  // Some USB-TTL bridges (ST-Link VCP in particular) keep their line drivers disabled
+  // until DTR/RTS are asserted, which looks exactly like a dead target. Harmless when
+  // the pins are not wired.
+  try { await port.setSignals({ dataTerminalReady: true, requestToSend: true }); } catch (_) {}
+  const reader = port.readable.getReader();
+  const writer = port.writable.getWriter();
+  return { reader, writer, client: new AN3155.Client(reader, writer) };
+}
+
+async function closeBootloaderSession(port, session) {
+  try { await session.reader.cancel(); } catch (_) {}
+  try { session.reader.releaseLock(); } catch (_) {}
+  try { await session.writer.close(); } catch (_) {}
+  try { await port.close(); } catch (_) {}
+}
+
+const BOOT_TIPS =
+  "Check: BOOT0 at 3.3V BEFORE power-on/reset (it is sampled at reset, not live), GND shared, " +
+  "adapter TX -> PA10 and adapter RX -> PA9 (crossed, not straight), and the sonde powered from " +
+  "its own battery or +5V rather than the adapter's 3.3V pin";
+
+// --- STM32 AN3155 WebSerial Readout Unprotect (0x92) ---
+btnUnlockUart.addEventListener("click", async () => {
+  flashLog.textContent = "Requesting serial port for STM32 RDP unlock (AN3155, 8E1)...";
+  prog.value = 0;
+  let port = null, session = null;
+  try {
+    port = await navigator.serial.requestPort();
+    session = await openBootloaderSession(port);
+    await session.client.flushInput();
+    logFlash("Syncing with the ROM bootloader (0x7F)...");
+    await session.client.sync(5, 500);
+    const info = await session.client.get();
+    logFlash(`Bootloader ${info.blVersion} answered. Removing readout protection (0x92 0x6D)...`);
+    await session.client.readoutUnprotect();
+    prog.value = 50;
+    await closeBootloaderSession(port, session);
+    session = null;
+    logFlash("Readout protection removed, flash mass-erased. Waiting for the chip to reset...");
+    await AN3155.sleep(2000);
+    // The unprotect triggers an internal reset. Confirm the chip came back up live in the
+    // bootloader instead of assuming it did (BOOT0 has to still be held for that).
+    try {
+      session = await openBootloaderSession(port);
+      await session.client.flushInput();
+      logFlash("Confirming the chip is back in the bootloader (BOOT0 must still be high)...");
+      await session.client.sync(8, 500);
+      prog.value = 100;
+      logFlash("Unlocked. Chip is mass-erased and still in the bootloader.");
+      logFlash("Keep BOOT0 high and click Flash via UART Bootloader now.");
+    } catch (confirmErr) {
+      prog.value = 100;
+      logFlash("Unlocked (mass-erase completed), but the post-reset re-sync failed: " + confirmErr.message);
+      logFlash("BOOT0 was probably released during the reset. Re-apply BOOT0 + 3.3V, reset, then click Flash via UART Bootloader.");
+    }
+  } catch (e) {
+    logFlash("Unlock Error: " + e.message);
+    logFlash(BOOT_TIPS);
+  } finally {
+    if (session) await closeBootloaderSession(port, session);
+    else if (port) { try { await port.close(); } catch (_) {} }
+  }
+});
+
+// --- STM32 AN3155 WebSerial UART Bootloader ---
+// Probe -> enter-bootloader -> flash, in that order:
+//   1. probe for a bootloader that is already listening (cheap, and it means a retry
+//      after a failed flash does not send a second "dfu"),
+//   2. if there is none, ask the running firmware to enter it over the 8N1 console,
+//   3. close the port, wait out the reset margin, reopen at 8E1 and flash.
+// A factory DFM-17 has no console at all, so step 2 cannot work there: it needs the
+// BOOT0 + unlock path. That is reported explicitly instead of as a bare sync error.
+btnUart.addEventListener("click", async () => {
+  flashLog.textContent = "Requesting serial port for STM32 UART bootloader (8E1)...";
+  prog.value = 0;
+  let port = null, session = null, askedDfu = false;
+  try {
+    // Download the binary before opening the port: the target must not be talking to us
+    // while we are busy fetching, and a shorter open-to-sync window means less chance of
+    // the bootloader's autobaud seeing anything other than our 0x7F.
+    const fw = await fetchFirmware(boardSelect.value);
+
+    port = await navigator.serial.requestPort();
+
+    // Step 1: is a bootloader already listening?
+    session = await openBootloaderSession(port);
+    await session.client.flushInput();
+    let inBootloader = true;
+    try {
+      await session.client.sync(3, 400);
+    } catch (_) {
+      inBootloader = false;
+    }
+
+    // Step 2: ask the running firmware to hand over.
+    if (!inBootloader) {
+      await closeBootloaderSession(port, session);
+      session = null;
+      askedDfu = true;
+      logFlash("No bootloader listening. Asking the firmware to enter it (dfu)...");
+      await port.open({ baudRate: 115200, dataBits: 8, stopBits: 1, parity: "none" });
+      try { await port.setSignals({ dataTerminalReady: true, requestToSend: true }); } catch (_) {}
+      const w = port.writable.getWriter();
+      // Carriage return, not newline: some consoles only end a command on CR, and this
+      // project's own CLI accepts either. A lone \n leaves "dfu" sitting in the other
+      // firmware's buffer and it never jumps.
+      try { await w.write(new TextEncoder().encode("dfu\r")); } catch (_) {}
+      try { await w.close(); } catch (_) {}
+      try { await port.close(); } catch (_) {}
+      // Some firmwares wait 5 s after dfu before resetting. Do not touch the port during
+      // that window: a connection attempt can desync the bootloader's autobaud.
+      // 7 s = 5 s warning + 2 s margin.
+      logFlash("Waiting for the reset and the jump into the ROM bootloader (up to 7 s)...");
+      await AN3155.sleep(7000);
+      session = await openBootloaderSession(port);
+      await session.client.flushInput();
+      logFlash("Syncing with the ROM bootloader (0x7F)...");
+      await session.client.sync(8, 500);
+    } else {
+      logFlash("Bootloader is already listening.");
+    }
+
+    const info = await session.client.get();
+    logFlash(`Bootloader ${info.blVersion} ready. Erasing flash...`);
+    await session.client.eraseAll();
+
+    logFlash(`Writing ${fw.length} bytes...`);
+    await session.client.writeMemory(AN3155.FLASH_BASE, fw, {
+      onProgress: (done, total) => { prog.value = Math.round((done / total) * 80); }
+    });
+
+    logFlash("Verifying flash (full read-back)...");
+    await session.client.verifyMemory(AN3155.FLASH_BASE, fw, {
+      onProgress: (done, total) => { prog.value = 80 + Math.round((done / total) * 20); }
+    });
+    prog.value = 100;
+
+    logFlash("Verify passed. Jumping to 0x08000000...");
+    try { await session.client.go(AN3155.FLASH_BASE); } catch (_) {}
+    logFlash("Done! The board is running the new firmware.");
+    if (window.showDonateModal) setTimeout(window.showDonateModal, 600);
+  } catch (e) {
+    logFlash("UART Flash Error: " + e.message);
+    if (/sync|NACK|readout|not in the ROM bootloader|no reply/i.test(e.message)) {
+      if (askedDfu) {
+        logFlash("The board answered neither the sync byte nor the dfu command.");
+        logFlash("A factory DFM-17 has no dfu command. Short BOOT0 to 3.3V, power-cycle, click Unlock RDP (UART), then flash again.");
+      }
+      logFlash(BOOT_TIPS);
+      logFlash("Click Diagnose Port to see the USB ID, any bytes heard, and the sync reply.");
+    }
+  } finally {
+    if (session) await closeBootloaderSession(port, session);
+    else if (port) { try { await port.close(); } catch (_) {} }
+  }
+});
+
+// --- Port diagnostics (no flashing, safe to run) ---
+// Answers the three questions a "silent sync" always comes down to: which USB
+// device did you actually pick, is anything transmitting on the line, and does
+// the target answer 0x7F.
+const USB_HINTS = {
+  "0483:3748": "ST-Link/V2 dongle - no virtual COM port",
+  "0483:374b": "ST-Link/V2-1 (Nucleo/Discovery) virtual COM port",
+  "0483:3752": "STLINK-V3",
+  "1a86:7523": "CH340 USB-TTL",
+  "1a86:55d4": "CH9102 USB-TTL",
+  "10c4:ea60": "CP210x USB-TTL",
+  "0403:6001": "FTDI USB-TTL",
+  "2341:0043": "Arduino",
+};
+
+function hexList(bytes) {
+  return bytes.slice(0, 32).map((b) => b.toString(16).padStart(2, "0")).join(" ");
+}
+
+function printableList(bytes) {
+  let out = "";
+  for (const b of bytes.slice(0, 64)) {
+    out += (b >= 0x20 && b < 0x7f) ? String.fromCharCode(b) : ".";
+  }
+  return out;
+}
+
+btnDiag.addEventListener("click", async () => {
+  flashLog.textContent = "Diagnosing serial port (nothing will be written)...";
+  let port = null, session = null;
+  try {
+    port = await navigator.serial.requestPort();
+    const info = port.getInfo ? port.getInfo() : {};
+    if (info.usbVendorId !== undefined) {
+      const id = info.usbVendorId.toString(16).padStart(4, "0") + ":" +
+                 (info.usbProductId || 0).toString(16).padStart(4, "0");
+      logFlash(`USB ID ${id}${USB_HINTS[id] ? " (" + USB_HINTS[id] + ")" : ""}`);
+    } else {
+      logFlash("USB ID not reported by this port.");
+    }
+    session = await openBootloaderSession(port);
+    logFlash("Open at 115200 8E1. Listening for 2.5 s without sending anything...");
+    const seen = [];
+    const deadline = performance.now() + 2500;
+    while (performance.now() < deadline && seen.length < 64) {
+      try {
+        const one = await session.client.byteReader.readBytes(
+          1, Math.max(100, Math.min(300, deadline - performance.now())));
+        seen.push(one[0]);
+      } catch (_) {
+        // idle window, keep listening
+      }
+    }
+    if (seen.length) {
+      logFlash(`Received ${seen.length}+ byte(s): ${hexList(seen)}`);
+      logFlash(`As text: ${printableList(seen)}`);
+      logFlash("Something is transmitting. On a DFM-17 or BluePill that is the application console, which means BOOT0 was not high when the chip left reset.");
+    } else {
+      logFlash("Line silent for 2.5 s: no application output and no bootloader output.");
+    }
+    logFlash("Sending the 0x7F sync byte...");
+    const r = await session.client.probe(800);
+    if (r.ok) {
+      logFlash("Bootloader ACK (0x79) received. This port and wiring can flash.");
+    } else if (r.byte !== null) {
+      logFlash(`Sync reply was 0x${r.byte.toString(16).padStart(2, "0")}, not the expected 0x79.`);
+    } else {
+      logFlash("No reply to 0x7F.");
+      logFlash("If the USB ID above belongs to a plain ST-Link/V2 dongle, that device has no virtual COM port, so this port is a different USB-serial chip.");
+    }
+  } catch (e) {
+    logFlash("Diagnose error: " + e.message);
+  } finally {
+    if (session) await closeBootloaderSession(port, session);
+    else if (port) { try { await port.close(); } catch (_) {} }
+  }
+});
+
+// --- WebSerial Config Console (115200 8N1) ---
+let serPort = null, serReader = null, serWriter = null;
+const btnSerConn = document.getElementById("btnSerConn");
+const btnSerDisc = document.getElementById("btnSerDisc");
+const btnSerShow = document.getElementById("btnSerShow");
+const btnSerTest = document.getElementById("btnSerTest");
+const btnSerDfu = document.getElementById("btnSerDfu");
+const btnSerSend = document.getElementById("btnSerSend");
+const serCmd = document.getElementById("serCmd");
+const serLog = document.getElementById("serLog");
+
+function setSerUI(connected) {
+  btnSerConn.disabled = connected || !("serial" in navigator);
+  btnSerDisc.disabled = !connected;
+  btnSerShow.disabled = !connected;
+  btnSerTest.disabled = !connected;
+  btnSerDfu.disabled = !connected;
+  btnSerSend.disabled = !connected;
+  serCmd.disabled = !connected;
+}
+setSerUI(false);
+
+async function sendSer(text) {
+  if (!serWriter) return;
+  await serWriter.write(new TextEncoder().encode(text + "\n"));
+}
+
+btnSerConn.addEventListener("click", async () => {
+  try {
+    serPort = await navigator.serial.requestPort();
+    await serPort.open({ baudRate: 115200 });
+    serWriter = serPort.writable.getWriter();
+    serReader = serPort.readable.getReader();
+    serLog.textContent = "Connected at 115200 baud.\n";
+    setSerUI(true);
+    const dec = new TextDecoder();
+    (async () => {
+      try {
+        while (true) {
+          const { value, done } = await serReader.read();
+          if (done) break;
+          if (value) {
+            serLog.textContent += dec.decode(value, { stream: true });
+            serLog.scrollTop = serLog.scrollHeight;
+          }
+        }
+      } catch (_) {}
+    })();
+  } catch (e) {
+    serLog.textContent = "Serial error: " + e.message;
+  }
+});
+
+async function disconnectSer() {
+  try { if (serReader) await serReader.cancel(); } catch (_) {}
+  try { if (serWriter) serWriter.releaseLock(); } catch (_) {}
+  try { if (serPort) await serPort.close(); } catch (_) {}
+  serPort = serReader = serWriter = null;
+  setSerUI(false);
+}
+
+btnSerDisc.addEventListener("click", async () => {
+  await disconnectSer();
+  serLog.textContent += "\nDisconnected.";
+});
+
+btnSerDfu.addEventListener("click", async () => {
+  if (!serWriter) return;
+  serLog.textContent += "\nSending dfu (jump to the ROM bootloader)...";
+  serLog.scrollTop = serLog.scrollHeight;
+  try {
+    // CR, not LF: some consoles only end a command on CR, and this
+    // project's own CLI accepts either.
+    await serWriter.write(new TextEncoder().encode("dfu\r"));
+    // Some firmwares wait 5 s before resetting and jumping; do not touch the port during
+    // that window. 7 s = 5 s warning + 2 s margin.
+    await new Promise((resolve) => setTimeout(resolve, 7000));
+  } catch (_) {}
+  await disconnectSer();
+  serLog.textContent += "\nBoard should now be in the ROM bootloader. Click Flash via UART Bootloader and pick the same port.";
+  serLog.scrollTop = serLog.scrollHeight;
+});
+
+btnSerShow.addEventListener("click", () => sendSer("show"));
+btnSerTest.addEventListener("click", () => sendSer("test"));
+btnSerSend.addEventListener("click", () => {
+  if (serCmd.value.trim()) { sendSer(serCmd.value.trim()); serCmd.value = ""; }
+});
+serCmd.addEventListener("keydown", e => {
+  if (e.key === "Enter") btnSerSend.click();
+});
+
+(function () {
+  var modal = document.getElementById("donate-modal");
+  if (!modal) return;
+  function openDonate(e) {
+    if (e) e.preventDefault();
+    modal.classList.add("show");
+  }
+  function closeDonate() { modal.classList.remove("show"); }
+  window.showDonateModal = function () { modal.classList.add("show"); };
+  var openBtn = document.getElementById("donate-open");
+  var openFooter = document.getElementById("donate-open-footer");
+  var closeBtn = document.getElementById("donate-close");
+  if (openBtn) openBtn.addEventListener("click", openDonate);
+  if (openFooter) openFooter.addEventListener("click", openDonate);
+  if (closeBtn) closeBtn.addEventListener("click", closeDonate);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeDonate();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeDonate();
+  });
+  setTimeout(function () { modal.classList.add("show"); }, 800);
+})();
+</script>
+<script type="module">
+import * as libstlink from "./vendor/webstlink/lib/package.js";
+import WebStlink from "./vendor/webstlink/webstlink.js";
+
+const btnStlink = document.getElementById("btnStlink");
+const boardSelect = document.getElementById("boardSelect");
+const prog = document.getElementById("prog");
+const flashLog = document.getElementById("flashLog");
+const BUILD_VER = "4cc3414";
+
+function logStlink(msg) {
+  flashLog.textContent += "\n" + String(msg);
+  flashLog.scrollTop = flashLog.scrollHeight;
+}
+
+const stLogger = {
+  info: (m) => logStlink(m),
+  warning: (m) => logStlink("WARN: " + m),
+  error: (m) => logStlink("ERR: " + m),
+  debug: () => {},
+  bargraph_start: (msg, { max = 100 } = {}) => {
+    if (msg) logStlink(msg);
+    prog.max = max;
+    prog.value = 0;
+  },
+  bargraph_update: ({ value = 0 } = {}) => {
+    prog.value = value;
+  },
+  bargraph_done: () => {
+    prog.value = prog.max;
+  }
+};
+
+btnStlink.addEventListener("click", async () => {
+  flashLog.textContent = "Requesting ST-Link WebUSB device...";
+  prog.max = 100;
+  prog.value = 0;
+  let stlink = null;
+  try {
+    const device = await navigator.usb.requestDevice({ filters: libstlink.usb.filters });
+    stlink = new WebStlink(stLogger);
+    await stlink.attach(device, stLogger);
+
+    const target = await stlink.detect_cpu([], (variants) => variants[0]);
+    logStlink(`Detected MCU: ${target.type} (${target.flash_size} KiB Flash)`);
+
+    const url = `firmware/firmware-${boardSelect.value}.bin?v=${BUILD_VER}`;
+    logStlink(`Fetching ${url}...`);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${url}`);
+    const fw = new Uint8Array(await res.arrayBuffer());
+    logStlink(`Loaded ${fw.length} bytes.`);
+
+    await stlink.set_debug_enable(true);
+    await stlink.halt();
+    logStlink("Erasing and flashing via SWD...");
+    await stlink.flash(0x08000000, fw);
+    logStlink("Resetting target MCU...");
+    await stlink.reset(false);
+    prog.max = 100;
+    prog.value = 100;
+    logStlink("Done! Firmware flashed via ST-Link WebUSB.");
+    if (window.showDonateModal) setTimeout(window.showDonateModal, 600);
+  } catch (e) {
+    logStlink("ST-Link Error: " + (e && e.message ? e.message : String(e)));
+  } finally {
+    if (stlink && stlink.connected) {
+      try { await stlink.detach(); } catch (_) {}
+    }
+  }
+});
+</script>
+</body>
+</html>
