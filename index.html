@@ -7,7 +7,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>9M2PJU STM32 Fox Hunt Beacon - Web Flasher</title>
-  <link rel="icon" type="image/png" href="logo.png?v=v1.2.7">
+  <link rel="icon" type="image/png" href="logo.png?v=v1.2.8">
   <style>
     :root {
       --bg: #0f172a;
@@ -257,7 +257,7 @@
 </head>
 <body>
 <div class="banner">
-  <img src="logo.png?v=v1.2.7" alt="9M2PJU Fox Hunt Beacon">
+  <img src="logo.png?v=v1.2.8" alt="9M2PJU Fox Hunt Beacon">
   <h1>9M2PJU STM32 Fox Hunt Beacon</h1>
   <div class="tagline">Browser WebDFU &amp; WebSerial Flasher + Serial Console</div>
   <button class="donate-btn" id="donate-open" type="button">Donate</button>
@@ -433,6 +433,17 @@
       <button id="btnSerSend" class="btn-secondary" disabled>Send</button>
     </div>
     <div id="serLog" class="log">Not connected.</div>
+
+    <div class="cmd-group">ARDF Presets</div>
+    <div class="row">
+      <button id="btnPresetClassic" class="btn-secondary" disabled>Classic 60/240</button>
+      <button id="btnPresetSprint" class="btn-secondary" disabled>Sprint 12/48</button>
+      <button id="btnPresetFoxoring" class="btn-secondary" disabled>Foxoring continuous</button>
+    </div>
+    <p class="note">
+      <b>Classic:</b> 60 s slot in a 300 s cycle, 5 foxes. <b>Sprint:</b> 12 s slot in a 60 s cycle, two groups of five on separate frequencies. <b>Foxoring:</b> continuous carrier with an ID every 60 s.
+      These change mode, tx, idle, lead/tail and save immediately. Fox ID, callsign, frequency and CW speed are left alone.
+    </p>
   </div>
 
   <div class="card">
@@ -501,7 +512,7 @@
     <h3 id="donate-title">Support this project</h3>
     <p>If this firmware helped your fox hunt, consider a small donation to keep development going.</p>
     <div class="donate-qr">
-      <img src="qr.png?v=v1.2.7" alt="Donation QR code" loading="lazy">
+      <img src="qr.png?v=v1.2.8" alt="Donation QR code" loading="lazy">
       <div>Scan with your banking or e-wallet app</div>
     </div>
     <a class="paypal-link" href="https://www.paypal.me/9m2pju" target="_blank" rel="noopener">Donate with PayPal</a><br>
@@ -509,9 +520,9 @@
   </div>
 </div>
 
-<script src="an3155.js?v=v1.2.7"></script>
+<script src="an3155.js?v=v1.2.8"></script>
 <script>
-const BUILD_VER = "v1.2.7";
+const BUILD_VER = "v1.2.8";
 const BOARDS = {
   blackpill_f411ce: {
     info: "STM32F411CEU6 (512KB Flash, 128KB RAM) | Pins: PTT=PB0, AUDIO=PA8, LED=PC13, BTN=PA0, BAT=PA1",
@@ -955,6 +966,9 @@ const btnSerDisc = document.getElementById("btnSerDisc");
 const btnSerShow = document.getElementById("btnSerShow");
 const btnSerTest = document.getElementById("btnSerTest");
 const btnSerDfu = document.getElementById("btnSerDfu");
+const btnPresetClassic = document.getElementById("btnPresetClassic");
+const btnPresetSprint = document.getElementById("btnPresetSprint");
+const btnPresetFoxoring = document.getElementById("btnPresetFoxoring");
 const btnSerSend = document.getElementById("btnSerSend");
 const serCmd = document.getElementById("serCmd");
 const serLog = document.getElementById("serLog");
@@ -965,6 +979,9 @@ function setSerUI(connected) {
   btnSerShow.disabled = !connected;
   btnSerTest.disabled = !connected;
   btnSerDfu.disabled = !connected;
+  btnPresetClassic.disabled = !connected;
+  btnPresetSprint.disabled = !connected;
+  btnPresetFoxoring.disabled = !connected;
   btnSerSend.disabled = !connected;
   serCmd.disabled = !connected;
 }
@@ -1052,6 +1069,22 @@ btnSerDfu.addEventListener("click", async () => {
 
 btnSerShow.addEventListener("click", () => sendSer("show"));
 btnSerTest.addEventListener("click", () => sendSer("test"));
+
+function applyArdfPreset(name) {
+  if (!serWriter) return;
+  const descriptions = {
+    classic: "Classic ARDF: 60 s slot, 240 s idle, 300 s cycle.",
+    sprint: "Sprint ARDF: 12 s slot, 48 s idle, 60 s cycle.",
+    foxoring: "Foxoring: continuous carrier with an ID every 60 s."
+  };
+  const text = descriptions[name] || name;
+  if (!window.confirm(text + "\n\nThis changes mode and timing and saves to flash. Fox ID, callsign and frequency are unchanged. Continue?")) return;
+  sendSer("preset " + name);
+}
+btnPresetClassic.addEventListener("click", () => applyArdfPreset("classic"));
+btnPresetSprint.addEventListener("click", () => applyArdfPreset("sprint"));
+btnPresetFoxoring.addEventListener("click", () => applyArdfPreset("foxoring"));
+
 btnSerSend.addEventListener("click", () => {
   if (serCmd.value.trim()) { sendSer(serCmd.value.trim()); serCmd.value = ""; }
 });
@@ -1091,7 +1124,7 @@ const btnStlink = document.getElementById("btnStlink");
 const boardSelect = document.getElementById("boardSelect");
 const prog = document.getElementById("prog");
 const flashLog = document.getElementById("flashLog");
-const BUILD_VER = "v1.2.7";
+const BUILD_VER = "v1.2.8";
 
 function logStlink(msg) {
   flashLog.textContent += "\n" + String(msg);
