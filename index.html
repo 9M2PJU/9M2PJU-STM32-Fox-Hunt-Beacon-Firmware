@@ -6,8 +6,38 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>9M2PJU STM32 Fox Hunt Beacon - Web Flasher</title>
-  <link rel="icon" type="image/png" href="logo.png?v=v1.4.0">
+  <title>9M2PJU STM32 Fox Hunt Beacon - ARDF Fox Transmitter Flasher and Configurator</title>
+  <meta name="description" content="Flash and configure the 9M2PJU STM32 Fox Hunt Beacon for amateur radio direction finding (ARDF). Free web flasher for BlackPill, BluePill, Nucleo and GRAW DFM-17, plus serial console, ARDF presets and Android config app.">
+  <meta name="keywords" content="ARDF, fox hunting, amateur radio direction finding, STM32 fox beacon, 9M2PJU, DFM-17, BlackPill, BluePill, foxoring, ROCA, radio orienteering, transmitter hunting">
+  <meta name="author" content="9M2PJU">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://stm32fox.hamradio.my/">
+  <meta name="theme-color" content="#0f172a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="9M2PJU STM32 Fox Hunt Beacon">
+  <meta property="og:url" content="https://stm32fox.hamradio.my/">
+  <meta property="og:title" content="9M2PJU STM32 Fox Hunt Beacon - ARDF Fox Transmitter Flasher and Configurator">
+  <meta property="og:description" content="Browser flasher, serial console and Android app for STM32 ARDF fox beacons. IARU classic, sprint, foxoring and ROCA presets.">
+  <meta property="og:image" content="https://stm32fox.hamradio.my/logo.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="9M2PJU STM32 Fox Hunt Beacon - ARDF Fox Transmitter Flasher and Configurator">
+  <meta name="twitter:description" content="Flash and configure STM32 ARDF fox beacons from the browser. Free web flasher plus Android field config app.">
+  <meta name="twitter:image" content="https://stm32fox.hamradio.my/logo.png">
+  <link rel="icon" type="image/png" href="logo.png?v=v1.4.1">
+  <link rel="apple-touch-icon" href="logo.png?v=v1.4.1">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "9M2PJU STM32 Fox Hunt Beacon",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web, Android",
+    "offers": {"@type": "Offer", "price": "0"},
+    "author": {"@type": "Person", "name": "9M2PJU", "url": "https://hamradio.my"},
+    "url": "https://stm32fox.hamradio.my/",
+    "description": "Firmware, browser flasher and Android configurator for STM32 amateur radio direction finding fox transmitters."
+  }
+  </script>
   <style>
     :root {
       --bg: #0f172a;
@@ -260,14 +290,14 @@
   </style>
 </head>
 <body>
-<div class="banner">
-  <img src="logo.png?v=v1.4.0" alt="9M2PJU Fox Hunt Beacon">
+<header class="banner">
+  <img src="logo.png?v=v1.4.1" alt="9M2PJU STM32 Fox Hunt Beacon logo for ARDF amateur radio direction finding" fetchpriority="high">
   <h1>9M2PJU STM32 Fox Hunt Beacon</h1>
   <div class="tagline">Browser WebDFU &amp; WebSerial Flasher + Serial Console</div>
   <button class="donate-btn" id="donate-open" type="button">Donate</button>
   <button class="donate-btn" id="changelog-open" type="button" style="margin-left:0.5rem;">Changelog</button>
-</div>
-<div class="wrap">
+</header>
+<main class="wrap">
 
   <div class="card">
     <h2>What is Amateur Radio Fox Hunting (ARDF)?</h2>
@@ -461,7 +491,7 @@
       Field config over USB OTG at 115200 baud. Same <code>cfg</code> protocol as the console above, with a form, preset buttons, and save.
     </p>
     <div class="row">
-      <a id="btnApk" class="btn-primary btn-link" href="android/foxconfigurator-latest.apk?v=v1.4.0" download>Download Android App (.apk)</a>
+      <a id="btnApk" class="btn-primary btn-link" href="android/foxconfigurator-latest.apk?v=v1.4.1" download>Download Android App (.apk)</a>
     </div>
     <p class="note">
       BlackPill: OTG to board USB-C. Nucleo: OTG to ST-Link USB. BluePill / DFM-17: OTG + USB-TTL adapter (CH340, CP210x, FTDI) crossed to <code>PA9</code>/<code>PA10</code> + GND. On first install allow install from unknown sources. The app checks for updates on launch and in About. Versioned file is in the GitHub Release for this build.
@@ -585,7 +615,7 @@
     Made by <a href="https://hamradio.my" target="_blank" rel="noopener">9M2PJU</a>
     <div style="margin-top:0.5rem;"><a href="#" id="donate-open-footer" style="color:var(--yellow);">Donate</a> &middot; <a href="#" id="changelog-open-footer" style="color:var(--yellow);">Changelog</a></div>
   </footer>
-</div>
+</main>
 
 <div class="donate-modal" id="donate-modal" role="dialog" aria-modal="true" aria-labelledby="donate-title">
   <div class="donate-box">
@@ -593,7 +623,7 @@
     <h3 id="donate-title">Support this project</h3>
     <p>If this firmware helped your fox hunt, consider a small donation to keep development going.</p>
     <div class="donate-qr">
-      <img src="qr.png?v=v1.4.0" alt="Donation QR code" loading="lazy">
+      <img src="qr.png?v=v1.4.1" alt="Donation QR code" loading="lazy">
       <div>Scan with your banking or e-wallet app</div>
     </div>
     <a class="paypal-link" href="https://www.paypal.me/9m2pju" target="_blank" rel="noopener">Donate with PayPal</a><br>
@@ -614,9 +644,9 @@
   </div>
 </div>
 
-<script src="an3155.js?v=v1.4.0"></script>
+<script src="an3155.js?v=v1.4.1"></script>
 <script>
-const BUILD_VER = "v1.4.0";
+const BUILD_VER = "v1.4.1";
 const BOARDS = {
   blackpill_f411ce: {
     info: "STM32F411CEU6 (512KB Flash, 128KB RAM) | Pins: PTT=PB0, AUDIO=PA8, LED=PC13, BTN=PA0, BAT=PA1",
@@ -1251,7 +1281,7 @@ const btnStlink = document.getElementById("btnStlink");
 const boardSelect = document.getElementById("boardSelect");
 const prog = document.getElementById("prog");
 const flashLog = document.getElementById("flashLog");
-const BUILD_VER = "v1.4.0";
+const BUILD_VER = "v1.4.1";
 
 function logStlink(msg) {
   flashLog.textContent += "\n" + String(msg);
