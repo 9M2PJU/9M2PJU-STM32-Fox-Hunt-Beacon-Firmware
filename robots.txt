@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://stm32fox.hamradio.my/sitemap.xml

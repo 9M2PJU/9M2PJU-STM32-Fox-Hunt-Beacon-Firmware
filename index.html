@@ -23,8 +23,8 @@
   <meta name="twitter:title" content="9M2PJU STM32 Fox Hunt Beacon - ARDF Fox Transmitter Flasher and Configurator">
   <meta name="twitter:description" content="Flash and configure STM32 ARDF fox beacons from the browser. Free web flasher plus Android field config app.">
   <meta name="twitter:image" content="https://stm32fox.hamradio.my/logo.png">
-  <link rel="icon" type="image/png" href="logo.png?v=v1.4.1">
-  <link rel="apple-touch-icon" href="logo.png?v=v1.4.1">
+  <link rel="icon" type="image/png" href="logo.png?v=v1.4.2">
+  <link rel="apple-touch-icon" href="logo.png?v=v1.4.2">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -291,7 +291,7 @@
 </head>
 <body>
 <header class="banner">
-  <img src="logo.png?v=v1.4.1" alt="9M2PJU STM32 Fox Hunt Beacon logo for ARDF amateur radio direction finding" fetchpriority="high">
+  <img src="logo.png?v=v1.4.2" alt="9M2PJU STM32 Fox Hunt Beacon logo for ARDF amateur radio direction finding" fetchpriority="high">
   <h1>9M2PJU STM32 Fox Hunt Beacon</h1>
   <div class="tagline">Browser WebDFU &amp; WebSerial Flasher + Serial Console</div>
   <button class="donate-btn" id="donate-open" type="button">Donate</button>
@@ -491,7 +491,7 @@
       Field config over USB OTG at 115200 baud. Same <code>cfg</code> protocol as the console above, with a form, preset buttons, and save.
     </p>
     <div class="row">
-      <a id="btnApk" class="btn-primary btn-link" href="android/foxconfigurator-latest.apk?v=v1.4.1" download>Download Android App (.apk)</a>
+      <a id="btnApk" class="btn-primary btn-link" href="android/foxconfigurator-latest.apk?v=v1.4.2" download>Download Android App (.apk)</a>
     </div>
     <p class="note">
       BlackPill: OTG to board USB-C. Nucleo: OTG to ST-Link USB. BluePill / DFM-17: OTG + USB-TTL adapter (CH340, CP210x, FTDI) crossed to <code>PA9</code>/<code>PA10</code> + GND. On first install allow install from unknown sources. The app checks for updates on launch and in About. Versioned file is in the GitHub Release for this build.
@@ -613,7 +613,7 @@
 
   <footer>
     Made by <a href="https://hamradio.my" target="_blank" rel="noopener">9M2PJU</a>
-    <div style="margin-top:0.5rem;"><a href="#" id="donate-open-footer" style="color:var(--yellow);">Donate</a> &middot; <a href="#" id="changelog-open-footer" style="color:var(--yellow);">Changelog</a></div>
+    <div style="margin-top:0.5rem;"><a href="#" id="donate-open-footer" style="color:var(--yellow);">Donate</a> &middot; <a href="#" id="changelog-open-footer" style="color:var(--yellow);">Changelog</a> &middot; <a href="privacy.html" style="color:var(--yellow);">Privacy</a></div>
   </footer>
 </main>
 
@@ -623,7 +623,7 @@
     <h3 id="donate-title">Support this project</h3>
     <p>If this firmware helped your fox hunt, consider a small donation to keep development going.</p>
     <div class="donate-qr">
-      <img src="qr.png?v=v1.4.1" alt="Donation QR code" loading="lazy">
+      <img src="qr.png?v=v1.4.2" alt="Donation QR code" loading="lazy">
       <div>Scan with your banking or e-wallet app</div>
     </div>
     <a class="paypal-link" href="https://www.paypal.me/9m2pju" target="_blank" rel="noopener">Donate with PayPal</a><br>
@@ -644,9 +644,9 @@
   </div>
 </div>
 
-<script src="an3155.js?v=v1.4.1"></script>
+<script src="an3155.js?v=v1.4.2"></script>
 <script>
-const BUILD_VER = "v1.4.1";
+const BUILD_VER = "v1.4.2";
 const BOARDS = {
   blackpill_f411ce: {
     info: "STM32F411CEU6 (512KB Flash, 128KB RAM) | Pins: PTT=PB0, AUDIO=PA8, LED=PC13, BTN=PA0, BAT=PA1",
@@ -1281,7 +1281,7 @@ const btnStlink = document.getElementById("btnStlink");
 const boardSelect = document.getElementById("boardSelect");
 const prog = document.getElementById("prog");
 const flashLog = document.getElementById("flashLog");
-const BUILD_VER = "v1.4.1";
+const BUILD_VER = "v1.4.2";
 
 function logStlink(msg) {
   flashLog.textContent += "\n" + String(msg);
