@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -23,8 +23,8 @@
   <meta name="twitter:title" content="9M2PJU STM32 Fox Hunt Beacon - ARDF Fox Transmitter Flasher and Configurator">
   <meta name="twitter:description" content="Flash and configure STM32 ARDF fox beacons from the browser. Free web flasher plus Android field config app.">
   <meta name="twitter:image" content="https://stm32fox.hamradio.my/logo.png">
-  <link rel="icon" type="image/png" href="logo.png?v=v1.4.6">
-  <link rel="apple-touch-icon" href="logo.png?v=v1.4.6">
+  <link rel="icon" type="image/png" sizes="180x180" href="icon-180.png?v=v1.4.6-ui1">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=v1.4.6-ui1">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -51,14 +51,20 @@
       --warn: #f59e0b;
       --yellow: #d29922;
       --err: #ef4444;
+      --pad: 16px;
     }
     * { box-sizing: border-box; }
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
+      overflow-wrap: break-word;
     }
     .banner {
       width: 100%;
@@ -78,13 +84,27 @@
     .banner h1 {
       margin: 0;
       font-size: 1.35rem;
+      padding: 0 12px;
     }
     .banner .tagline {
       color: var(--muted);
       font-size: 0.95rem;
-      padding: 4px 16px 20px;
+      padding: 4px 16px 16px;
     }
-    .wrap { max-width: 820px; margin: 0 auto; padding: 0 16px 28px; }
+    .banner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 16px 20px;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 var(--pad) 28px;
+      padding-left: max(var(--pad), env(safe-area-inset-left));
+      padding-right: max(var(--pad), env(safe-area-inset-right));
+    }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -101,20 +121,30 @@
       border: 1px solid var(--border);
       background: #0f172a;
       color: var(--text);
-      font-size: 0.95rem;
+      /* 16px keeps iOS Safari from zooming the page when the field is focused. */
+      font-size: 1rem;
+      font-family: inherit;
     }
     .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
     button, .btn-link {
+      min-height: 44px;
       padding: 10px 16px;
       border-radius: 8px;
       border: none;
       font-size: 0.92rem;
+      font-family: inherit;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
     .btn-primary { background: var(--accent); color: #0f172a; }
     .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
@@ -136,7 +166,15 @@
       margin-top: 14px;
       border-radius: 6px;
       overflow: hidden;
+      appearance: none;
+      -webkit-appearance: none;
+      accent-color: var(--accent);
+      background: #0f172a;
+      border: 1px solid var(--border);
     }
+    progress::-webkit-progress-bar { background: #0f172a; border-radius: 6px; }
+    progress::-webkit-progress-value { background: var(--accent); border-radius: 6px; }
+    progress::-moz-progress-bar { background: var(--accent); border-radius: 6px; }
     .log {
       margin-top: 12px;
       background: #020617;
@@ -148,10 +186,12 @@
       max-height: 200px;
       overflow-y: auto;
       white-space: pre-wrap;
+      overflow-wrap: anywhere;
       color: #cbd5e1;
     }
     .term-input { display: flex; gap: 8px; margin-top: 10px; }
-    .term-input input { flex: 1; }
+    .term-input input { flex: 1; min-width: 0; }
+    .term-input button { flex: 0 0 auto; }
     .note { font-size: 0.86rem; color: var(--muted); margin-top: 8px; }
     .warn-box {
       background: rgba(245, 158, 11, 0.12);
@@ -168,7 +208,7 @@
       font-size: 0.85rem;
       margin-top: 24px;
     }
-    footer a { color: var(--accent); text-decoration: none; }
+    footer a { color: var(--accent); text-decoration: none; display: inline-block; padding: 8px 6px; }
     table.cmd-table {
       width: 100%;
       border-collapse: collapse;
@@ -193,6 +233,30 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.82rem;
     }
+    /* Timing strip that replaces the old fixed-width ASCII diagram. */
+    .timeline {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .tl-line { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .tl-seg {
+      flex: 1 1 90px;
+      min-width: 0;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .tl-seg b { display: block; color: var(--text); font-weight: 600; }
+    .tl-seg.tx {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .tl-seg.tx b { color: var(--accent); }
+    .tl-seg.off { border-style: dashed; }
     .cmd-group {
       margin-top: 14px;
       font-size: 0.9rem;
@@ -209,7 +273,6 @@
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      margin-bottom: 1.25rem;
       transition: background 0.15s, color 0.15s;
     }
     .donate-btn:hover { background: rgba(210,153,34,0.15); }
@@ -222,11 +285,17 @@
       width: 100%;
       height: 100%;
       background: rgba(0,0,0,0.65);
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       padding: 1rem;
+      padding-top: max(1rem, env(safe-area-inset-top));
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
     }
     .donate-modal.show { display: flex; }
+    body.modal-open { overflow: hidden; }
     .donate-box {
       background: var(--card);
       border: 1px solid var(--border);
@@ -236,6 +305,7 @@
       width: 100%;
       text-align: center;
       position: relative;
+      margin: auto;
     }
     .donate-box h3 { color: var(--text); font-size: 1.1rem; margin: 0 0 0.5rem; }
     .donate-box p { color: var(--muted); font-size: 0.88rem; margin: 0 0 1rem; }
@@ -264,7 +334,8 @@
     .donate-box .bmc-link:hover { filter: brightness(1.1); }
     .donate-qr img {
       width: 200px;
-      height: 200px;
+      max-width: 60vw;
+      height: auto;
       border-radius: 8px;
       background: #fff;
       padding: 8px;
@@ -273,12 +344,19 @@
     .donate-qr div { color: var(--muted); font-size: 0.8rem; margin-bottom: 0.75rem; }
     .donate-close {
       position: absolute;
-      top: 0.5rem;
-      right: 0.75rem;
+      top: 4px;
+      right: 4px;
+      width: 44px;
+      height: 44px;
+      min-height: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       background: none;
       border: none;
       color: var(--muted);
-      font-size: 1.3rem;
+      font-size: 1.5rem;
       cursor: pointer;
       line-height: 1;
     }
@@ -296,15 +374,99 @@
       border: 1px solid var(--border);
       margin-top: 12px;
     }
+
+    /* --- Phones: stack the reference tables and give every control a
+       comfortable thumb target. --- */
+    @media (max-width: 700px) {
+      .card { padding: 14px; border-radius: 10px; margin-bottom: 14px; }
+      .card h2 { font-size: 1.02rem; margin-bottom: 10px; }
+      .banner { margin-bottom: 16px; }
+      .banner img { padding: 14px 12px 8px; }
+      .banner h1 { font-size: 1.12rem; }
+      .banner .tagline { font-size: 0.88rem; padding: 4px 14px 14px; }
+      .note, .warn-box { font-size: 0.9rem; }
+      .log { font-size: 0.8rem; max-height: 180px; }
+      .board-meta { font-size: 0.9rem; }
+
+      .row > button, .row > .btn-link { flex: 1 1 180px; }
+
+      /* Each table row becomes a labelled block instead of squeezing
+         two or five columns into a phone width. */
+      table.cmd-table { display: block; font-size: 0.95rem; margin-top: 4px; }
+      table.cmd-table thead { display: none; }
+      table.cmd-table tbody { display: block; }
+      table.cmd-table tr {
+        display: block;
+        padding: 10px 0;
+        border: 0;
+        border-bottom: 1px solid var(--border);
+      }
+      table.cmd-table tr:first-child { padding-top: 2px; }
+      table.cmd-table tr:last-child { border-bottom: 0; padding-bottom: 0; }
+      table.cmd-table td {
+        display: block;
+        padding: 0;
+        border: 0;
+        overflow-wrap: anywhere;
+      }
+      table.cmd-table td:first-child { font-weight: 600; color: var(--text); }
+      table.cmd-table td + td { margin-top: 4px; }
+      table.cmd-table td[data-label] + td[data-label] { margin-top: 8px; }
+      table.cmd-table td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 2px;
+      }
+      table.cmd-table code { font-size: 0.86rem; padding: 1px 5px; }
+
+      /* Full-width command field: the placeholder fits and typing is easier
+         when the keyboard is up. */
+      .term-input { flex-wrap: wrap; }
+      .term-input input { flex: 1 1 100%; }
+      .term-input button { flex: 1 1 100%; }
+    }
+
+    @media (max-width: 420px) {
+      :root { --pad: 12px; }
+      .card { padding: 12px; }
+      .banner h1 { font-size: 1.05rem; }
+      .donate-box { padding: 1.25rem 1rem; }
+      .donate-box .paypal-link, .donate-box .bmc-link {
+        display: block;
+        width: 100%;
+        padding: 0.7rem 1rem;
+      }
+      .row { gap: 8px; }
+    }
+
+    /* Phone in landscape: the donation box has to fit a ~360px tall viewport. */
+    @media (max-height: 520px) {
+      .donate-box { padding: 1rem 1.25rem; }
+      .donate-box h3 { font-size: 1rem; margin-bottom: 0.25rem; }
+      .donate-box p { margin-bottom: 0.6rem; }
+      .donate-qr img { width: 110px; padding: 6px; margin-bottom: 0.5rem; }
+      .donate-qr div { margin-bottom: 0.5rem; }
+      .donate-box .bmc-link { margin-top: 0.4rem; }
+    }
   </style>
 </head>
 <body>
 <header class="banner">
-  <img src="logo.png?v=v1.4.6" alt="9M2PJU STM32 Fox Hunt Beacon logo for ARDF amateur radio direction finding" fetchpriority="high">
+  <picture>
+    <source srcset="logo.webp?v=v1.4.6-ui1" type="image/webp">
+    <img src="logo.png?v=v1.4.6-ui1" width="700" height="382" alt="9M2PJU STM32 Fox Hunt Beacon logo for ARDF amateur radio direction finding" fetchpriority="high">
+  </picture>
   <h1>9M2PJU STM32 Fox Hunt Beacon</h1>
   <div class="tagline">Browser WebDFU &amp; WebSerial Flasher + Serial Console</div>
-  <button class="donate-btn" id="donate-open" type="button">Donate</button>
-  <button class="donate-btn" id="changelog-open" type="button" style="margin-left:0.5rem;">Changelog</button>
+  <div class="banner-actions">
+    <button class="donate-btn" id="donate-open" type="button">Donate</button>
+    <button class="donate-btn" id="changelog-open" type="button">Changelog</button>
+  </div>
 </header>
 <main class="wrap">
 
@@ -473,7 +635,7 @@
       <button id="btnSerDisc" class="btn-secondary" disabled>Disconnect</button>
     </div>
     <div class="term-input">
-      <input id="serCmd" type="text" placeholder="Type command (e.g. set call 9M2PJU, set fox MOE, set freq 433920000)" disabled>
+      <input id="serCmd" type="text" placeholder="Type command, e.g. show" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" disabled>
       <button id="btnSerSend" class="btn-secondary" disabled>Send</button>
     </div>
     <div id="serLog" class="log">Not connected.</div>
@@ -500,9 +662,9 @@
       Field config over USB OTG at 115200 baud. Same <code>cfg</code> protocol as the console above, with a form, preset buttons, and save.
     </p>
     <div class="row">
-      <a id="btnApk" class="btn-primary btn-link" href="android/foxconfigurator-latest.apk?v=v1.4.6" download>Download Android App (.apk)</a>
+      <a id="btnApk" class="btn-primary btn-link" href="android/foxconfigurator-latest.apk?v=v1.4.6-ui1" download>Download Android App (.apk)</a>
     </div>
-    <img class="shot" src="android-app.jpg?v=v1.4.6" alt="9M2PJU STM32 Fox Configurator Android app showing connection, ARDF presets and console log" loading="lazy">
+    <img class="shot" src="android-app.jpg?v=v1.4.6-ui1" width="1080" height="2400" alt="9M2PJU STM32 Fox Configurator Android app showing connection, ARDF presets and console log" loading="lazy">
     <p class="note">
       BlackPill: OTG to board USB-C. Nucleo: OTG to ST-Link USB. BluePill / DFM-17: OTG + USB-TTL adapter (CH340, CP210x, FTDI) crossed to <code>PA9</code>/<code>PA10</code> + GND. On first install allow install from unknown sources. The app checks for updates on launch and in About.
     </p>
@@ -551,9 +713,21 @@
       <code>tx</code> is the transmit window in seconds. <code>idle</code> is the time the carrier is off after that window;
       together they make one cycle. The presets set <code>lead</code> and <code>tail</code> to 50 ms, which sit either side of the window:
     </p>
-    <pre class="log" style="margin-top:0;">carrier on |--50 ms--|&lt;------ tx window ------>|--50 ms--| carrier off
-                                                          |&lt;---- idle ---->|
-                                                     next carrier on</pre>
+    <div class="timeline">
+      <div class="tl-line">
+        <span class="tl-seg">lead<b>50 ms</b></span>
+        <span class="tl-seg tx">carrier on: tx<b>60 s</b></span>
+        <span class="tl-seg">tail<b>50 ms</b></span>
+      </div>
+      <div class="tl-line">
+        <span class="tl-seg off">carrier off: idle<b>240 s</b></span>
+        <span class="tl-seg">next carrier on</span>
+      </div>
+    </div>
+    <p class="note">
+      Numbers above are <code>classic</code>. The full cycle is carrier on (<code>lead</code> + <code>tx</code> + <code>tail</code>)
+      then carrier off (<code>idle</code>).
+    </p>
     <p class="note">
       For <code>classic</code> on one unit: carrier on at 0.00 s, window ends at 60.05 s, carrier off at 60.10 s,
       off for 240 s, next carrier at 300.10 s. The 240 s is <b>carrier-off</b> time, not PTT-on time.
@@ -633,7 +807,10 @@
     <h3 id="donate-title">Support this project</h3>
     <p>If this firmware helped your fox hunt, consider a small donation to keep development going.</p>
     <div class="donate-qr">
-      <img src="qr.png?v=v1.4.6" alt="Donation QR code" loading="lazy">
+      <picture>
+        <source srcset="qr.webp?v=v1.4.6-ui1" type="image/webp">
+        <img src="qr.png?v=v1.4.6-ui1" width="489" height="525" alt="Donation QR code" loading="lazy">
+      </picture>
       <div>Scan with your banking or e-wallet app</div>
     </div>
     <a class="paypal-link" href="https://www.paypal.me/9m2pju" target="_blank" rel="noopener">Donate with PayPal</a><br>
@@ -654,9 +831,9 @@
   </div>
 </div>
 
-<script src="an3155.js?v=v1.4.6"></script>
+<script src="an3155.js?v=v1.4.6-ui1"></script>
 <script>
-const BUILD_VER = "v1.4.6";
+const BUILD_VER = "v1.4.6-ui1";
 const BOARDS = {
   blackpill_f411ce: {
     info: "STM32F411CEU6 (512KB Flash, 128KB RAM) | Pins: PTT=PB0, AUDIO=PA8, LED=PC13, BTN=PA0, BAT=PA1",
@@ -1230,23 +1407,48 @@ serCmd.addEventListener("keydown", e => {
   if (e.key === "Enter") btnSerSend.click();
 });
 
+// --- Mobile tables ---
+// Under 700px every row is stacked into a block (CSS), which loses the column
+// headings. Copy the header text into each cell so the stacked view still says
+// what each value means. Two-column tables read fine without labels: the first
+// cell is already the title.
+document.querySelectorAll("table.cmd-table").forEach((t) => {
+  if (!t.tHead || !t.tBodies.length) return;
+  const heads = [...t.tHead.rows[0].cells].map((c) => c.textContent.trim());
+  if (heads.length < 3) return;
+  [...t.tBodies[0].rows].forEach((row) => {
+    [...row.cells].forEach((cell, i) => {
+      // Cell 0 is the row title, so a "PRESET" or "COMMAND" label above it
+      // would only repeat what the value already says.
+      if (heads[i] && i > 0) cell.dataset.label = heads[i];
+    });
+  });
+});
+
 (function () {
   var modal = document.getElementById("donate-modal");
   var changeModal = document.getElementById("changelog-modal");
   var changelogShown = false;
+  function syncBodyLock() {
+    var open = (modal && modal.classList.contains("show")) ||
+               (changeModal && changeModal.classList.contains("show"));
+    document.body.classList.toggle("modal-open", !!open);
+  }
   function showChangelog() {
     if (!changeModal || changelogShown) return;
     changelogShown = true;
     changeModal.classList.add("show");
+    syncBodyLock();
   }
   window.showChangelogModal = showChangelog;
   if (!modal) return;
   function openDonate(e) {
     if (e) e.preventDefault();
     modal.classList.add("show");
+    syncBodyLock();
   }
-  function closeDonate() { modal.classList.remove("show"); showChangelog(); }
-  window.showDonateModal = function () { modal.classList.add("show"); };
+  function closeDonate() { modal.classList.remove("show"); syncBodyLock(); showChangelog(); }
+  window.showDonateModal = function () { modal.classList.add("show"); syncBodyLock(); };
   var openBtn = document.getElementById("donate-open");
   var openFooter = document.getElementById("donate-open-footer");
   var closeBtn = document.getElementById("donate-close");
@@ -1260,6 +1462,7 @@ serCmd.addEventListener("keydown", e => {
     if (e.key === "Escape") {
       if (changeModal && changeModal.classList.contains("show")) {
         changeModal.classList.remove("show");
+        syncBodyLock();
       } else {
         closeDonate();
       }
@@ -1276,11 +1479,12 @@ serCmd.addEventListener("keydown", e => {
   if (changeOpenFooter) changeOpenFooter.addEventListener("click", openChangelog);
   if (changeCloseBtn) changeCloseBtn.addEventListener("click", function () {
     if (changeModal) changeModal.classList.remove("show");
+    syncBodyLock();
   });
   if (changeModal) changeModal.addEventListener("click", function (e) {
-    if (e.target === changeModal) changeModal.classList.remove("show");
+    if (e.target === changeModal) { changeModal.classList.remove("show"); syncBodyLock(); }
   });
-  setTimeout(function () { modal.classList.add("show"); }, 800);
+  setTimeout(function () { modal.classList.add("show"); syncBodyLock(); }, 800);
 })();
 </script>
 <script type="module">
@@ -1291,7 +1495,7 @@ const btnStlink = document.getElementById("btnStlink");
 const boardSelect = document.getElementById("boardSelect");
 const prog = document.getElementById("prog");
 const flashLog = document.getElementById("flashLog");
-const BUILD_VER = "v1.4.6";
+const BUILD_VER = "v1.4.6-ui1";
 
 function logStlink(msg) {
   flashLog.textContent += "\n" + String(msg);
